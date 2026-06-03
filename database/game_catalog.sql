@@ -18,7 +18,7 @@ SET time_zone = "+00:00";
 /*!40101 SET NAMES utf8mb4 */;
 
 --
--- Base de données : `movie_catalog`
+-- Base de données : `game_catalog`
 --
 
 -- --------------------------------------------------------
@@ -89,10 +89,10 @@ CREATE TABLE IF NOT EXISTS `editeur` (
 
 DROP TABLE IF EXISTS `est_de_genre`;
 CREATE TABLE IF NOT EXISTS `est_de_genre` (
-  `id_genre` smallint NOT NULL,
   `id_game` smallint NOT NULL,
-  KEY `est_de_genre` (`id_genre`),
-  KEY `genre_game` (`id_game`)
+  `id_genre` smallint NOT NULL,
+  PRIMARY KEY (`id_game`, `id_genre`),
+  KEY `id_genre` (`id_genre`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 
 -- --------------------------------------------------------
@@ -152,19 +152,19 @@ CREATE TABLE IF NOT EXISTS `game` (
 
 DROP TABLE IF EXISTS `genre`;
 CREATE TABLE IF NOT EXISTS `genre` (
-  `ig_genre` smallint NOT NULL AUTO_INCREMENT,
+  `id_genre` smallint NOT NULL AUTO_INCREMENT,
   `lib_genre` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL,
-  PRIMARY KEY (`ig_genre`)
+  PRIMARY KEY (`id_genre`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 
 -- --------------------------------------------------------
 
 --
--- Structure de la table `nationalité`
+-- Structure de la table `nationalite`
 --
 
-DROP TABLE IF EXISTS `nationalité`;
-CREATE TABLE IF NOT EXISTS `nationalité` (
+DROP TABLE IF EXISTS `nationalite`;
+CREATE TABLE IF NOT EXISTS `nationalite` (
   `id_pays` smallint NOT NULL AUTO_INCREMENT,
   `pays` varchar(50) NOT NULL,
   PRIMARY KEY (`id_pays`)
@@ -178,10 +178,10 @@ CREATE TABLE IF NOT EXISTS `nationalité` (
 
 DROP TABLE IF EXISTS `plateforme`;
 CREATE TABLE IF NOT EXISTS `plateforme` (
-  `id_platerforme` smallint NOT NULL AUTO_INCREMENT,
-  `lib_plateforme` varchar(50) DEFAULT NULL,
-  PRIMARY KEY (`id_platerforme`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb3;
+  `id_plateforme` smallint NOT NULL AUTO_INCREMENT,
+  `lib_plateforme` varchar(50) NOT NULL,
+  PRIMARY KEY (`id_plateforme`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 
 -- --------------------------------------------------------
 
@@ -205,11 +205,11 @@ CREATE TABLE IF NOT EXISTS `theme` (
 DROP TABLE IF EXISTS `users`;
 CREATE TABLE IF NOT EXISTS `users` (
   `id_user` smallint NOT NULL AUTO_INCREMENT,
-  `mail` varchar(100) NOT NULL,
+  `mail` varchar(100) NOT NULL UNIQUE,
   `nom` varchar(50) NOT NULL,
   `prenom` varchar(50) NOT NULL,
-  `pass` varchar(50) NOT NULL,
-  `admin` tinyint(1) NOT NULL,
+  `pass_hash` varchar(255) NOT NULL,
+  `admin` tinyint(1) NOT NULL DEFAULT 0,
   PRIMARY KEY (`id_user`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 
@@ -223,7 +223,7 @@ DROP TABLE IF EXISTS `vendu_par`;
 CREATE TABLE IF NOT EXISTS `vendu_par` (
   `id_distributeur` smallint NOT NULL,
   `id_game` smallint NOT NULL,
-  `prix` smallint NOT NULL,
+  `prix` DECIMAL (6,2) NOT NULL,
   PRIMARY KEY (`id_distributeur`,`id_game`),
   KEY `id_distributeur` (`id_distributeur`),
   KEY `id_game` (`id_game`)
@@ -237,55 +237,56 @@ CREATE TABLE IF NOT EXISTS `vendu_par` (
 -- Contraintes pour la table `commente`
 --
 ALTER TABLE `commente`
-  ADD CONSTRAINT `commente_jeu` FOREIGN KEY (`id_game`) REFERENCES `game` (`id_game`) ON DELETE RESTRICT ON UPDATE RESTRICT,
-  ADD CONSTRAINT `commente_user` FOREIGN KEY (`id_user`) REFERENCES `users` (`id_user`) ON DELETE RESTRICT ON UPDATE RESTRICT;
+  ADD CONSTRAINT `commente_jeu` FOREIGN KEY (`id_game`) REFERENCES `game` (`id_game`) ON DELETE CASCADE ON UPDATE CASCADE,
+  ADD CONSTRAINT `commente_users` FOREIGN KEY (`id_user`) REFERENCES `users` (`id_user`) ON DELETE RESTRICT ON UPDATE RESTRICT;
 
 --
 -- Contraintes pour la table `developpeur`
 --
 ALTER TABLE `developpeur`
-  ADD CONSTRAINT `nationalite_developpeur` FOREIGN KEY (`id_pays`) REFERENCES `nationalité` (`id_pays`) ON DELETE RESTRICT ON UPDATE RESTRICT;
+  ADD CONSTRAINT `nationalite_developpeur` FOREIGN KEY (`id_pays`) REFERENCES `nationalite` (`id_pays`) ON DELETE RESTRICT ON UPDATE RESTRICT;
 
 --
 -- Contraintes pour la table `editeur`
 --
 ALTER TABLE `editeur`
-  ADD CONSTRAINT `nationalite_editeur` FOREIGN KEY (`id_pays`) REFERENCES `nationalité` (`id_pays`) ON DELETE RESTRICT ON UPDATE RESTRICT;
+  ADD CONSTRAINT `nationalite_editeur` FOREIGN KEY (`id_pays`) REFERENCES `nationalite` (`id_pays`) ON DELETE RESTRICT ON UPDATE RESTRICT;
 
 --
 -- Contraintes pour la table `est_de_genre`
 --
+
 ALTER TABLE `est_de_genre`
-  ADD CONSTRAINT `est_de_genre` FOREIGN KEY (`id_genre`) REFERENCES `genre` (`ig_genre`) ON DELETE RESTRICT ON UPDATE RESTRICT,
-  ADD CONSTRAINT `genre_game` FOREIGN KEY (`id_game`) REFERENCES `game` (`id_game`) ON DELETE RESTRICT ON UPDATE RESTRICT;
+  ADD CONSTRAINT `genre_game` FOREIGN KEY (`id_game`) REFERENCES `game` (`id_game`) ON DELETE CASCADE ON UPDATE CASCADE,
+  ADD CONSTRAINT `genre_genre` FOREIGN KEY (`id_genre`) REFERENCES `genre` (`id_genre`) ON DELETE RESTRICT ON UPDATE CASCADE;
 
 --
 -- Contraintes pour la table `est_de_theme`
 --
 ALTER TABLE `est_de_theme`
-  ADD CONSTRAINT `theme_game` FOREIGN KEY (`id_game`) REFERENCES `game` (`id_game`) ON DELETE RESTRICT ON UPDATE RESTRICT,
+  ADD CONSTRAINT `theme_game` FOREIGN KEY (`id_game`) REFERENCES `game` (`id_game`) ON DELETE CASCADE ON UPDATE CASCADE,
   ADD CONSTRAINT `theme_theme` FOREIGN KEY (`id_theme`) REFERENCES `theme` (`id_theme`) ON DELETE RESTRICT ON UPDATE RESTRICT;
 
 --
 -- Contraintes pour la table `est_dispo_sur`
 --
 ALTER TABLE `est_dispo_sur`
-  ADD CONSTRAINT `dispo_game` FOREIGN KEY (`id_game`) REFERENCES `game` (`id_game`) ON DELETE RESTRICT ON UPDATE RESTRICT,
-  ADD CONSTRAINT `dispo_plateforme` FOREIGN KEY (`id_plateforme`) REFERENCES `plateforme` (`id_platerforme`) ON DELETE RESTRICT ON UPDATE RESTRICT;
+  ADD CONSTRAINT `dispo_game` FOREIGN KEY (`id_game`) REFERENCES `game` (`id_game`) ON DELETE CASCADE ON UPDATE CASCADE,
+  ADD CONSTRAINT `dispo_plateforme` FOREIGN KEY (`id_plateforme`) REFERENCES `plateforme` (`id_plateforme`) ON DELETE RESTRICT ON UPDATE RESTRICT;
 
 --
 -- Contraintes pour la table `game`
 --
 ALTER TABLE `game`
   ADD CONSTRAINT `est_developpe` FOREIGN KEY (`id_developpeur`) REFERENCES `developpeur` (`id_developpeur`) ON DELETE RESTRICT ON UPDATE RESTRICT,
-  ADD CONSTRAINT `est_edite` FOREIGN KEY (`id_editeur`) REFERENCES `editeur` (`id_editeur`) ON DELETE RESTRICT ON UPDATE RESTRICT;
+  ADD CONSTRAINT `est_edite` FOREIGN KEY (`id_editeur`) REFERENCES `editeur` (`id_editeur`) ON DELETE RESTRICT ON UPDATE CASCADE;
 
 --
 -- Contraintes pour la table `vendu_par`
 --
 ALTER TABLE `vendu_par`
   ADD CONSTRAINT `vendu_distrib` FOREIGN KEY (`id_distributeur`) REFERENCES `distributeur` (`id_distributeur`) ON DELETE RESTRICT ON UPDATE RESTRICT,
-  ADD CONSTRAINT `vendu_game` FOREIGN KEY (`id_game`) REFERENCES `game` (`id_game`) ON DELETE RESTRICT ON UPDATE RESTRICT;
+  ADD CONSTRAINT `vendu_game` FOREIGN KEY (`id_game`) REFERENCES `game` (`id_game`) ON DELETE CASCADE ON UPDATE CASCADE;
 COMMIT;
 
 /*!40101 SET CHARACTER_SET_CLIENT=@OLD_CHARACTER_SET_CLIENT */;
