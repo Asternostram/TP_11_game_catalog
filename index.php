@@ -1,45 +1,70 @@
 <?php
+    // On démarre ou on récupère la session PHP.
+    // Elle servira plus tard pour savoir si un utilisateur est connecté
+    // et s'il possède les droits admin.
+    session_start();
 
-session_start();
+    // Premier require_once particulier :
+    // ROOT_PATH n'existe pas encore, donc on utilise __DIR__ uniquement ici.
+    // __DIR__ représente le dossier dans lequel se trouve index.php,
+    // c'est-à-dire la racine du projet.
+    require_once __DIR__ . '/config/config.php';
 
-require_once __DIR__ . '/config/config.php';
-require_once __DIR__ . '/config/connexion.php';
+    // Maintenant que config.php est chargé, ROOT_PATH existe.
+    // On l'utilise donc pour charger la connexion à la base de données.
+    require_once ROOT_PATH . '/config/connexion.php';
 
-$controller = isset($_GET['controller'])
-    ? filter_var($_GET['controller'], FILTER_SANITIZE_FULL_SPECIAL_CHARS)
-    : 'home';
+    // Le routeur récupère le contrôleur demandé dans l'URL.
+    // Exemple : index.php?controller=game&action=list
+    // Ici, $_GET['controller'] vaudra "game".
+    // Si aucun controller n'est fourni, on choisit "home" par défaut.
+    $router = $_GET['controller'] ?? 'home';
 
-$action = isset($_GET['action'])
-    ? filter_var($_GET['action'], FILTER_SANITIZE_FULL_SPECIAL_CHARS)
-    : 'index';
-
+    // On récupère l'action demandée dans l'URL.
+    // Exemple : index.php?controller=game&action=list
+    // Ici, $_GET['action'] vaudra "list".
+    // Si aucune action n'est fournie, on choisit "index" par défaut.
+    $action = $_GET['action'] ?? 'index';
 ?>
-
 <!DOCTYPE html>
 <html lang="fr">
 <head>
     <meta charset="UTF-8">
+
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Catalogue de jeux</title>
+
+    <title>Game Catalog</title>
+
     <link rel="stylesheet" href="<?= BASE_URL ?>assets/style/style.css">
 </head>
 <body>
 
-<?php
-require_once ROOT_PATH . '/views/templates/menu.php';
+    <?php
+        // On affiche le menu commun du site.
+        require_once ROOT_PATH . '/views/templates/menu.php';
 
-switch ($controller) {
-    case 'home':
-        require_once ROOT_PATH . '/controllers/public/home.controller.php';
-        break;
+        // Le switch joue le rôle de table de routage.
+        // Il décide quel fichier charger selon la valeur de $router.
+        switch ($router) {
 
-    default:
-        http_response_code(404);
-        echo '<h1>Erreur 404</h1>';
-        echo '<p>La page demandée est introuvable.</p>';
-        break;
-}
-?>
+            case 'home':
+                require_once ROOT_PATH . '/views/home.php';
+                break;
+
+            /*
+                Les autres routes seront ajoutées progressivement.
+                Exemple plus tard :
+                case 'game':
+                    require_once ROOT_PATH . '/controllers/front/game.controller.php';
+                    break;
+            */
+
+            default:
+                http_response_code(404);
+                echo "Erreur 404 : Page introuvable";
+                break;
+        }
+    ?>
 
 </body>
 </html>
