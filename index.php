@@ -2,16 +2,32 @@
 
 session_start();
 
+/*
+Exceptionnellement, on utilise __DIR__ pour charger config.php depuis index.php,
+car ROOT_PATH n’existe pas encore à cet instant.
+*/
 require_once __DIR__ . '/config/config.php';
-require_once __DIR__ . '/config/connexion.php';
+require_once ROOT_PATH . '/config/connexion.php';
 
-$controller = isset($_GET['controller'])
-    ? filter_var($_GET['controller'], FILTER_SANITIZE_FULL_SPECIAL_CHARS)
-    : 'home';
+    $router = $_GET['controller'] ?? 'home';
 
-$action = isset($_GET['action'])
-    ? filter_var($_GET['action'], FILTER_SANITIZE_FULL_SPECIAL_CHARS)
-    : 'index';
+    $action = $_GET['action'] ?? 'index';
+/* Rappel, cela équivaut à :
+
+if (isset($_GET['controller'])) {
+    $router = $_GET['controller'];
+} else {
+    $router = 'home';
+}
+
+if (isset($_GET['action'])) {
+    $action = $_GET['action'];
+} else {
+    $action = 'index';
+}
+
+Cela signifie que par défaut, on se dirige vers http://localhost/TP_11_game_catalog/index.php?controller=home&action=index
+*/
 
 ?>
 
@@ -28,7 +44,7 @@ $action = isset($_GET['action'])
 <?php
 require_once ROOT_PATH . '/views/templates/menu.php';
 
-switch ($controller) {
+switch ($router) {
     case 'home':
         require_once ROOT_PATH . '/controllers/public/home.controller.php';
         break;
