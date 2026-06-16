@@ -2,110 +2,69 @@
 
 Projet pédagogique PHP POO / MVC simplifié réalisé dans le cadre du TP 11.
 
-Le dépôt est prévu pour être cloné directement par le formateur. Certaines informations qui seraient normalement séparées dans un fichier `.env`, un fichier local ou exclues par `.gitignore` restent volontairement visibles afin de faciliter l'installation, le test et la correction du projet.
+Le dépôt est prévu pour être cloné directement par le formateur. Pour simplifier la correction, certaines informations qui seraient normalement séparées dans un fichier local ou exclues par `.gitignore` restent volontairement visibles dans le projet.
 
 ## Installation rapide
 
-1. Cloner le dépôt dans le dossier local de WAMP :
-
-```text
+1. Cloner le dépôt dans le dossier local de WAMP, par exemple :
 C:/wamp64/www/TP_11_game_catalog/
-```
 
 2. Créer une base MySQL nommée :
-
-```sql
 game_catalog
-```
 
 3. Importer le fichier SQL :
-
-```text
 database/game_catalog.sql
-```
 
-4. Vérifier les informations de connexion dans :
-
-```text
+4. Vérifier si besoin les identifiants de connexion dans :
 config/connexion.php
-```
 
 5. Lancer le projet :
-
-```text
 http://localhost/TP_11_game_catalog/
-```
 
 Catalogue public :
-
-```text
 http://localhost/TP_11_game_catalog/index.php?controller=game&action=list
-```
 
 ## Comptes de test
 
 Mot de passe commun aux comptes de test :
-
-```text
 Azerty123!
-```
 
 Comptes disponibles :
-
-```text
 admin@gamecatalog.local
 user1@gamecatalog.local
 user2@gamecatalog.local
 user3@gamecatalog.local
-```
 
 Compte administrateur :
-
-```text
 admin@gamecatalog.local
-```
 
-## Base de données
+## Base de données et images
 
-Nom de la base :
+Nom de la base : game_catalog
 
-```sql
-game_catalog
-```
+Fichier SQL : database/game_catalog.sql
 
-Fichier SQL :
+Modification ajoutée pour la gestion des images : la table `game` contient un champ `image_path`.
 
-```text
-database/game_catalog.sql
-```
+Image par défaut attendue : assets/img/games/default-cover.png
 
-Le champ image des jeux est :
+Le chemin de l'image est stocké en base. Le fichier image reste dans le dossier `assets/img/games/`.
 
-```sql
-image_path
-```
+## Fichiers principaux
 
-Image par défaut attendue :
+index.php : point d'entrée et routeur principal.
 
-```text
-assets/img/games/default-cover.png
-```
+config/config.php : définit `BASE_URL` et `ROOT_PATH`.
 
-## Fichiers importants
+config/connexion.php : crée l'objet PDO `$bdd`.
 
-`index.php` : point d’entrée du projet et routeur principal.
+models/classes/game.class.php : classe métier `Game`.
 
-`config/config.php` : contient `BASE_URL` et `ROOT_PATH`.
+models/managers/game.manager.php : manager chargé des requêtes SQL liées aux jeux. Il contient notamment `findAll()` pour l'hydratation simple et `getAllFull()` pour le catalogue avec jointures SQL.
 
-`config/connexion.php` : crée l’objet PDO `$bdd`.
+controllers/public/game.controller.php : contrôleur du catalogue public.
 
-`models/classes/game.class.php` : classe métier `Game`.
-
-`models/managers/game.manager.php` : manager chargé des requêtes SQL liées aux jeux.
-
-`controllers/public/game.controller.php` : contrôleur public du catalogue.
-
-`views/public/game.view.php` : vue du catalogue public.
+views/public/game.view.php : vue du catalogue public.
 
 ## État actuel
 
@@ -113,35 +72,30 @@ Fonctionnalités présentes :
 
 - connexion PDO ;
 - classe `Game` avec hydratation ;
-- `GameManager::findAll()` ;
+- `GameManager::findAll()` pour récupérer des objets `Game` simples ;
+- `GameManager::getAllFull()` avec `JOIN` pour afficher les données lisibles du catalogue ;
 - route publique du catalogue ;
 - affichage des jeux sous forme de cards ;
+- affichage de l'éditeur, du développeur et de leurs pays ;
 - image par défaut pour les jeux ;
 - données de test SQL.
 
-Fichiers temporaires de test :
+Des fichiers temporaires de test peuvent être présents pendant le développement. Ils servent au debug et ne représentent pas des pages finales de l'application.
 
-```text
-test_game.php
-test_manager.php
-```
+## Git, configuration et logs
 
-Ils servent au debug pendant le développement et ne sont pas des pages finales de l'application.
+Dans un vrai projet, les fichiers sensibles, fichiers `.log` et fichiers d'environnement seraient généralement exclus du dépôt.
 
-## Notes sur `.gitignore` et les fichiers `.log`
+Dans ce TP privé, une entorse volontaire est faite : le projet doit pouvoir être cloné et testé directement par le formateur. Les informations utiles à la correction peuvent donc rester dans le dépôt.
 
-Dans un vrai projet, les fichiers `.log`, fichiers d'environnement et informations sensibles sont généralement exclus du dépôt.
+Les fichiers `.log`, s'ils sont présents, servent uniquement à conserver des traces techniques ou des étapes de debug : erreurs PHP, erreurs SQL, messages de test ou détails d'exécution.
 
-Dans ce TP privé, une entorse volontaire est faite : le projet doit pouvoir être cloné et testé directement par le formateur. Les fichiers utiles à la correction peuvent donc rester dans le dépôt.
+## Prochaines améliorations possibles
 
-Les fichiers `.log`, s’ils sont présents, servent uniquement à documenter des traces techniques ou des étapes de debug : erreurs PHP, erreurs SQL, messages de test ou détails d’exécution.
-
-## Prochaines améliorations prévues
-
-- remplacer les IDs éditeur/développeur par les noms réels avec des `JOIN` ;
-- créer une page détail d’un jeu ;
-- ajouter l’authentification ;
+- créer une page détail d'un jeu ;
+- afficher genres, thèmes, plateformes et distributeurs ;
+- ajouter l'authentification ;
 - ajouter un back-office ;
 - gérer les commentaires ;
-- ajouter l’upload d’images ;
-- améliorer la gestion d’erreurs avec `try/catch` et `throw new Exception(...)`.
+- ajouter l'upload d'images ;
+- améliorer la gestion d'erreurs avec `try/catch` et `throw new Exception(...)`.

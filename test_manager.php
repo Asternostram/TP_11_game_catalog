@@ -6,12 +6,18 @@
 
     /*
         Fichier temporaire de test du manager.
-        Il vérifie que la connexion PDO, GameManager::findAll() et l'hydratation fonctionnent ensemble.
+        Il vérifie à la fois :
+        - findAll(), qui hydrate des objets Game simples ;
+        - getAllFull(), qui utilise des JOIN pour préparer les données du catalogue.
     */
     $gameManager = new GameManager($bdd);
 
     echo '<pre>';
     var_dump($gameManager->findAll());
+    echo '</pre>';
+
+    echo '<pre>';
+    var_dump($gameManager->getAllFull());
     echo '</pre>';
 
 ?>
