@@ -61,11 +61,9 @@
         /*
             Récupère les jeux avec leurs informations lisibles pour le catalogue.
 
-            Cette méthode se rapproche du modèle fourni : elle utilise des JOIN pour réunir
-            les données utiles à l'affichage dans une seule requête SQL.
-            Le résultat n'est pas hydraté en objet Game, car il ne représente plus seulement
-            une ligne de la table game : il contient aussi des données d'éditeur,
-            de développeur et de nationalité.
+            On utilise des JOIN pour réunir les données utiles à l'affichage dans une seule requête SQL.
+            Le résultat n'est pas hydraté en objet Game, car il ne représente plus seulement une ligne de la table game.
+            Il contient aussi des données d'éditeur, de développeur et de nationalité.
         */
         public function getAllFull(){
             $games = [];
