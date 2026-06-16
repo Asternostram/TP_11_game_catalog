@@ -1,21 +1,17 @@
 <?php
 
-    // Adresse du serveur MySQL.
-    // En local : localhost
+    /*
+        Connexion PDO à la base MySQL.
+
+        $bdd est l'objet PDO qui sera transmis aux managers.
+        Les managers utiliseront ensuite $this->bdd pour préparer et exécuter leurs requêtes.
+    */
     $host = "localhost";
-
-    // Nom de la base de données créée dans phpMyAdmin.
     $db_name = "game_catalog";
-
-    // Nom d'utilisateur MySQL.
     $user_name = "root";
-
-    // Mot de passe MySQL.
     $user_pass = "";
 
     try {
-        // Création de l'objet PDO.
-        // PDO est l'outil PHP qui permet de communiquer avec la base de données.
         $bdd = new PDO(
             "mysql:host=$host;dbname=$db_name;charset=utf8mb4",
             $user_name,
@@ -23,7 +19,7 @@
             array(PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION)
         );
     } catch (Exception $e) {
-        // En cas d'erreur, on affiche un message générique.
+        // Message volontairement générique : on évite d'exposer les détails techniques à l'utilisateur.
         die("Erreur de connexion à la base de données.");
     }
 

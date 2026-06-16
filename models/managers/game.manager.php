@@ -1,52 +1,61 @@
 <?php
+
     require_once ROOT_PATH . '/models/classes/game.class.php';
 
     class GameManager {
-        
-        // On conserve la connexion issue de l'objet PDO $bdd dans une propriété privée de la classe manager.
-        // Le manager utilisera cette connexion pour exécuter des requêtes SQL préparées sur la table game.
-        // Ses méthodes pourront ensuite transformer les résultats SQL en objets Game.
-        // Ainsi, le manager encapsule la logique d'accès aux données.
-        
+        /*
+            Manager des jeux.
+
+            Il encapsule l'accès à la table game : les vues ne font pas de SQL.
+            Il reçoit l'objet PDO $bdd, prépare les requêtes, récupère les résultats,
+            puis transforme chaque ligne SQL en objet Game.
+        */
         private $bdd;
-        public function setBdd(PDO $bdd){ //PDO est un typage de paramètre ici.
-            // Autrement dit : on force un PDO en paramètre.
-            // Rappel : Ici, $bdd est le paramètre reçu par la méthode.
-            // propriété de l’objet = paramètre reçu
+
+        public function setBdd(PDO $bdd){
+            // Le typage PDO indique que $bdd doit obligatoirement être un objet PDO.
+            // Cela sécurise le manager : il reçoit bien une connexion à la base,
+            // qu'il pourra ensuite utiliser avec $this->bdd->prepare().
             $this->bdd = $bdd;
+            // $bdd est le paramètre reçu ; $this->bdd est la propriété privée du manager courant.
         }
 
-        public function __construct(PDO $bdd){ // Typage PDO dans le construct.
-        // Gain de cohérence avec setBdd.
+        public function __construct(PDO $bdd){
             $this->setBdd($bdd);
         }
-        /* --------------------------------------- */
-        /* ----------- Méthode findAll ----------- */
-        /* --------------------------------------- */
 
-        // Récupérer tous les jeux de la table game.
-        // Transformer chaque ligne SQL en objet Game.
-        // Retourner un tableau d’objets Game.
+        /*
+            Récupère tous les jeux.
 
+            Retour : tableau d'objets Game.
+            Les alias SQL sont nécessaires pour que hydrate() appelle les bons setters.
+        */
         public function findAll(){
             $games = [];
 
             $req = $this->bdd->prepare('
-                SELECT id_game AS idGame, releaseDate, description, titre, id_editeur AS idEditeur, id_developpeur AS idDeveloppeur, image_path AS imagePath FROM `game`
-                ');
-            // req contient alors un PDOStatement.
-            // la requete est préparée, mais pas executée.
+                SELECT
+                    id_game AS idGame,
+                    releaseDate,
+                    description,
+                    titre,
+                    id_editeur AS idEditeur,
+                    id_developpeur AS idDeveloppeur,
+                    image_path AS imagePath
+                FROM `game`
+            ');
+
+            // $req est un PDOStatement : la requête est préparée, puis exécutée.
             $req->execute();
 
+            // fetch(PDO::FETCH_ASSOC) récupère une ligne sous forme de tableau associatif.
             while ($donnees = $req->fetch(PDO::FETCH_ASSOC)) {
-                // Rappel : on ajoute les crochets pour ajouter le nouvel objet à la suite du tableau.
-                // Sans cela, on écraserait tout le tableau à chaque ajout.
+                // Les crochets vides [] ajoutent le nouvel objet à la fin du tableau $games.
                 $games[] = new Game($donnees);
             }
 
             return $games;
         }
-
     }
 
 ?>

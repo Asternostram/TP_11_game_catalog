@@ -2,7 +2,7 @@
 
 Projet pédagogique PHP POO / MVC simplifié réalisé dans le cadre du TP 11.
 
-Le dépôt est prévu pour être cloné directement par le formateur. Certaines informations qui seraient normalement séparées dans un fichier `.env`, un fichier local ou exclues par `.gitignore` sont volontairement laissées visibles afin de faciliter l'installation, le test et la correction du projet.
+Le dépôt est prévu pour être cloné directement par le formateur. Certaines informations qui seraient normalement séparées dans un fichier `.env`, un fichier local ou exclues par `.gitignore` restent volontairement visibles afin de faciliter l'installation, le test et la correction du projet.
 
 ## Installation rapide
 
@@ -79,8 +79,6 @@ Fichier SQL :
 database/game_catalog.sql
 ```
 
-Le projet utilise notamment les tables suivantes : `users`, `game`, `editeur`, `developpeur`, `genre`, `theme`, `plateforme`, `distributeur` et les tables de liaison associées.
-
 Le champ image des jeux est :
 
 ```sql
@@ -95,7 +93,7 @@ assets/img/games/default-cover.png
 
 ## Fichiers importants
 
-`index.php` : point d’entrée du projet. Il charge la configuration, la connexion, le menu, puis oriente vers la bonne vue ou le bon contrôleur.
+`index.php` : point d’entrée du projet et routeur principal.
 
 `config/config.php` : contient `BASE_URL` et `ROOT_PATH`.
 
@@ -111,7 +109,7 @@ assets/img/games/default-cover.png
 
 ## État actuel
 
-Fonctionnalités déjà présentes :
+Fonctionnalités présentes :
 
 - connexion PDO ;
 - classe `Game` avec hydratation ;
@@ -121,24 +119,22 @@ Fonctionnalités déjà présentes :
 - image par défaut pour les jeux ;
 - données de test SQL.
 
-Les fichiers temporaires suivants peuvent être présents pendant le développement :
+Fichiers temporaires de test :
 
 ```text
 test_game.php
 test_manager.php
 ```
 
-Ils servent uniquement aux tests et au debug.
+Ils servent au debug pendant le développement et ne sont pas des pages finales de l'application.
 
 ## Notes sur `.gitignore` et les fichiers `.log`
 
-Dans un vrai projet, les fichiers `.log`, fichiers d'environnement et informations sensibles sont généralement exclus du dépôt avec `.gitignore`.
+Dans un vrai projet, les fichiers `.log`, fichiers d'environnement et informations sensibles sont généralement exclus du dépôt.
 
-Dans ce TP, une entorse volontaire est faite pour faciliter la correction : le projet doit pouvoir être cloné et testé directement par le formateur, sans configuration trop dispersée.
+Dans ce TP privé, une entorse volontaire est faite : le projet doit pouvoir être cloné et testé directement par le formateur. Les fichiers utiles à la correction peuvent donc rester dans le dépôt.
 
-Les fichiers `.log`, s’ils sont présents, servent uniquement à documenter des traces techniques ou des étapes de debug : erreurs PHP, erreurs SQL, messages de test, chemins locaux ou détails d’exécution.
-
-Ils ne sont pas indispensables au fonctionnement normal de l’application.
+Les fichiers `.log`, s’ils sont présents, servent uniquement à documenter des traces techniques ou des étapes de debug : erreurs PHP, erreurs SQL, messages de test ou détails d’exécution.
 
 ## Prochaines améliorations prévues
 

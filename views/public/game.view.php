@@ -5,35 +5,76 @@
     </section>
 
     <section class="game-grid">
-        <?php if (!empty($games)) { ?>
-            <?php foreach ($games as $game) { ?>
-                <article class="game-card">
-                    <img 
-                        class="game-card__image"
-                        src="<?= BASE_URL . htmlspecialchars($game->getImagePath(), ENT_QUOTES, 'UTF-8') ?>"
-                        alt="Jaquette de <?= htmlspecialchars($game->getTitre(), ENT_QUOTES, 'UTF-8') ?>"
-                    >
+        <?php
+            if (!empty($catalogGames)) {
+                foreach ($catalogGames as $catalogGame) {
+                    /*
+                        Le contrôleur prépare les objets nécessaires à l'affichage.
+                        La vue se contente ici de récupérer ces objets et de préparer
+                        quelques variables d'affichage pour alléger le HTML.
 
-                    <div class="game-card__content">
-                        <h2><?= htmlspecialchars($game->getTitre(), ENT_QUOTES, 'UTF-8') ?></h2>
+                        htmlspecialchars() est utilisé avant l'affichage afin d'éviter
+                        qu'une donnée issue de la base soit interprétée comme du code HTML.
+                    */
+                    $game = $catalogGame['game'];
+                    $editeur = $catalogGame['editeur'];
+                    $developpeur = $catalogGame['developpeur'];
+                    $paysEditeur = $catalogGame['paysEditeur'];
+                    $paysDeveloppeur = $catalogGame['paysDeveloppeur'];
 
-                        <p class="game-card__date">
-                            Sortie : <?= htmlspecialchars($game->getReleaseDate(), ENT_QUOTES, 'UTF-8') ?>
-                        </p>
+                    $editeurLabel = 'Non renseigné';
+                    $developpeurLabel = 'Non renseigné';
 
-                        <p>
-                            <?= htmlspecialchars($game->getDescription(), ENT_QUOTES, 'UTF-8') ?>
-                        </p>
+                    if ($editeur !== null) {
+                        $editeurLabel = htmlspecialchars($editeur->getNomEditeur());
 
-                        <p class="game-card__meta">
-                            Éditeur #<?= htmlspecialchars($game->getIdEditeur(), ENT_QUOTES, 'UTF-8') ?> |
-                            Développeur #<?= htmlspecialchars($game->getIdDeveloppeur(), ENT_QUOTES, 'UTF-8') ?>
-                        </p>
-                    </div>
-                </article>
-            <?php } ?>
-        <?php } else { ?>
-            <p>Aucun jeu n'est disponible pour le moment.</p>
-        <?php } ?>
+                        if ($paysEditeur !== null) {
+                            $editeurLabel .= ' (' . htmlspecialchars($paysEditeur->getPays()) . ')';
+                        }
+                    }
+
+                    if ($developpeur !== null) {
+                        $developpeurLabel = htmlspecialchars($developpeur->getNomDeveloppeur());
+
+                        if ($paysDeveloppeur !== null) {
+                            $developpeurLabel .= ' (' . htmlspecialchars($paysDeveloppeur->getPays()) . ')';
+                        }
+                    }
+        ?>
+                    <article class="game-card">
+                        <img
+                            class="game-card__image"
+                            src="<?= BASE_URL . htmlspecialchars($game->getImagePath()) ?>"
+                            alt="Jaquette de <?= htmlspecialchars($game->getTitre()) ?>"
+                        >
+
+                        <div class="game-card__content">
+                            <h2><?= htmlspecialchars($game->getTitre()) ?></h2>
+
+                            <p class="game-card__date">
+                                Sortie : <?= htmlspecialchars($game->getReleaseDate()) ?>
+                            </p>
+
+                            <p>
+                                <?= htmlspecialchars($game->getDescription()) ?>
+                            </p>
+
+                            <p class="game-card__meta">
+                                Éditeur : <?= $editeurLabel ?>
+                            </p>
+
+                            <p class="game-card__meta">
+                                Développeur : <?= $developpeurLabel ?>
+                            </p>
+                        </div>
+                    </article>
+        <?php
+                }
+            } else {
+        ?>
+                <p>Aucun jeu n'est disponible pour le moment.</p>
+        <?php
+            }
+        ?>
     </section>
 </main>

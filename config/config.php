@@ -1,14 +1,14 @@
 <?php
 
-    /* ========================================================================
-    BASE_URL : Constante utilisée côté navigateur pour construire les liens HTML.
-    Exemple : href="<?= BASE_URL ?>index.php?controller=game&action=list"
-    ======================================================================== */
+    /*
+        Constantes globales du projet.
+
+        BASE_URL sert côté navigateur : liens HTML, CSS, JS, images.
+        ROOT_PATH sert côté serveur : chemins fiables pour les require_once.
+    */
     define('BASE_URL', 'http://localhost/TP_11_game_catalog/');
 
-    // ROOT_PATH : Constante utilisée côté serveur pour inclure proprement des fichiers PHP.
-    // __DIR__ correspond au dossier actuel, donc ici le dossier config.
-    // dirname(__DIR__) remonte d'un niveau et pointe vers la racine du projet.
+    // __DIR__ vaut ici le dossier config ; dirname(__DIR__) remonte à la racine du projet.
     define('ROOT_PATH', dirname(__DIR__));
 
 ?>

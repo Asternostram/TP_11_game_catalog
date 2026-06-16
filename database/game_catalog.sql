@@ -325,7 +325,7 @@ CREATE TABLE IF NOT EXISTS `game` (
   `titre` varchar(50) NOT NULL,
   `id_editeur` smallint NOT NULL,
   `id_developpeur` smallint NOT NULL,
-  `image_path` varchar(255) NOT NULL DEFAULT 'assets/img/games/default-cover.jpg',
+  `image_path` varchar(255) NOT NULL DEFAULT 'assets/img/games/default-cover.png',
   PRIMARY KEY (`id_game`),
   KEY `id_editeur` (`id_editeur`),
   KEY `id_developpeur` (`id_developpeur`)
@@ -336,18 +336,18 @@ CREATE TABLE IF NOT EXISTS `game` (
 --
 
 INSERT INTO `game` (`id_game`, `releaseDate`, `description`, `titre`, `id_editeur`, `id_developpeur`, `image_path`) VALUES
-(1, '2017-03-03', 'Jeu d\'aventure en monde ouvert centré sur l\'exploration, la liberté d\'approche et la survie.', 'The Legend of Zelda: Breath of the Wild', 1, 1, 'assets/img/games/default-cover.jpg'),
-(2, '2017-04-28', 'Jeu de course arcade orienté multijoueur avec objets, circuits variés et personnages emblématiques.', 'Mario Kart 8 Deluxe', 1, 2, 'assets/img/games/default-cover.jpg'),
-(3, '2015-05-19', 'RPG en monde ouvert dans un univers sombre, narratif et fortement inspiré de la fantasy.', 'The Witcher 3: Wild Hunt', 2, 3, 'assets/img/games/default-cover.jpg'),
-(4, '2022-02-25', 'Action-RPG exigeant en monde ouvert, basé sur l\'exploration, le combat et la progression du personnage.', 'Elden Ring', 3, 4, 'assets/img/games/default-cover.jpg'),
-(5, '2020-06-19', 'Aventure narrative post-apocalyptique centrée sur la survie, la vengeance et les dilemmes moraux.', 'The Last of Us Part II', 4, 5, 'assets/img/games/default-cover.jpg'),
-(6, '2020-11-10', 'Jeu d\'action-aventure historique se déroulant durant l\'âge des Vikings.', 'Assassin\'s Creed Valhalla', 5, 6, 'assets/img/games/default-cover.jpg'),
-(7, '2011-11-18', 'Jeu sandbox de construction, d\'exploration et de survie dans un monde généré en blocs.', 'Minecraft', 6, 7, 'assets/img/games/default-cover.jpg'),
-(8, '2013-09-17', 'Jeu d\'action en monde ouvert centré sur le crime, la conduite et la narration à plusieurs personnages.', 'Grand Theft Auto V', 7, 8, 'assets/img/games/default-cover.jpg'),
-(9, '2020-04-10', 'Remake d\'un RPG culte mêlant narration, combats dynamiques et univers cyberpunk.', 'Final Fantasy VII Remake', 8, 9, 'assets/img/games/default-cover.jpg'),
-(10, '2022-10-18', 'Aventure narrative historique centrée sur la fuite, la survie et la relation entre deux personnages.', 'A Plague Tale: Requiem', 9, 10, 'assets/img/games/default-cover.jpg'),
-(11, '2011-11-11', 'RPG en monde ouvert dans un univers fantasy nordique, axé sur l\'exploration et la progression libre.', 'The Elder Scrolls V: Skyrim', 10, 11, 'assets/img/games/default-cover.jpg'),
-(12, '2011-04-19', 'Jeu de réflexion à la première personne basé sur des portails, la physique et l\'humour noir.', 'Portal 2', 11, 12, 'assets/img/games/default-cover.jpg');
+(1, '2017-03-03', 'Jeu d\'aventure en monde ouvert centré sur l\'exploration, la liberté d\'approche et la survie.', 'The Legend of Zelda: Breath of the Wild', 1, 1, 'assets/img/games/default-cover.png'),
+(2, '2017-04-28', 'Jeu de course arcade orienté multijoueur avec objets, circuits variés et personnages emblématiques.', 'Mario Kart 8 Deluxe', 1, 2, 'assets/img/games/default-cover.png'),
+(3, '2015-05-19', 'RPG en monde ouvert dans un univers sombre, narratif et fortement inspiré de la fantasy.', 'The Witcher 3: Wild Hunt', 2, 3, 'assets/img/games/default-cover.png'),
+(4, '2022-02-25', 'Action-RPG exigeant en monde ouvert, basé sur l\'exploration, le combat et la progression du personnage.', 'Elden Ring', 3, 4, 'assets/img/games/default-cover.png'),
+(5, '2020-06-19', 'Aventure narrative post-apocalyptique centrée sur la survie, la vengeance et les dilemmes moraux.', 'The Last of Us Part II', 4, 5, 'assets/img/games/default-cover.png'),
+(6, '2020-11-10', 'Jeu d\'action-aventure historique se déroulant durant l\'âge des Vikings.', 'Assassin\'s Creed Valhalla', 5, 6, 'assets/img/games/default-cover.png'),
+(7, '2011-11-18', 'Jeu sandbox de construction, d\'exploration et de survie dans un monde généré en blocs.', 'Minecraft', 6, 7, 'assets/img/games/default-cover.png'),
+(8, '2013-09-17', 'Jeu d\'action en monde ouvert centré sur le crime, la conduite et la narration à plusieurs personnages.', 'Grand Theft Auto V', 7, 8, 'assets/img/games/default-cover.png'),
+(9, '2020-04-10', 'Remake d\'un RPG culte mêlant narration, combats dynamiques et univers cyberpunk.', 'Final Fantasy VII Remake', 8, 9, 'assets/img/games/default-cover.png'),
+(10, '2022-10-18', 'Aventure narrative historique centrée sur la fuite, la survie et la relation entre deux personnages.', 'A Plague Tale: Requiem', 9, 10, 'assets/img/games/default-cover.png'),
+(11, '2011-11-11', 'RPG en monde ouvert dans un univers fantasy nordique, axé sur l\'exploration et la progression libre.', 'The Elder Scrolls V: Skyrim', 10, 11, 'assets/img/games/default-cover.png'),
+(12, '2011-04-19', 'Jeu de réflexion à la première personne basé sur des portails, la physique et l\'humour noir.', 'Portal 2', 11, 12, 'assets/img/games/default-cover.png');
 
 -- --------------------------------------------------------
 
