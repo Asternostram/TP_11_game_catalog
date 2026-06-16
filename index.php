@@ -59,6 +59,10 @@
                     break;
             */
 
+            case 'game':
+                require_once ROOT_PATH . '/controllers/public/game.controller.php';
+                break;
+
             default:
                 http_response_code(404);
                 echo "Erreur 404 : Page introuvable";

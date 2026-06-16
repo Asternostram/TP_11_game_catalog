@@ -9,7 +9,7 @@ class Game
     private $titre;
     private $idEditeur;
     private $idDeveloppeur;
-
+    private $imagePath;
 
     // Déclaration des getter (aussi appelés accesseurs).
     // Pas de vérification à faire car on ne fait que consulter la donnée stockée.
@@ -37,7 +37,10 @@ class Game
     public function getIdDeveloppeur(){
         return $this->idDeveloppeur;
     }
-
+    
+    public function getImagePath(){
+        return $this->imagePath;
+    }
 
     // Déclaration des setters (aussi appelés mutateurs).
     // On utilise souvent des if pour vérifier si la nouvelle valeur est conforme.
@@ -90,9 +93,18 @@ class Game
             $this->idDeveloppeur = (int) $idDeveloppeur;
         }
     }
+                
+    public function setImagePath($imagePath){
+        $imagePath = trim($imagePath);
+        if (!empty($imagePath)) {
+            $this->imagePath = $imagePath;
+        }
+    }
 
-    // Méthode magique construct couplée à la méthode hydrate.
-    // Automatisation de l'hydratation à l'instanciation d'un objet via new.
+    // Mécanisme d'hydratation de l'objet. Remarque : 1 objet = une ligne de BDD
+    // hydrate() remplit les propriétés de l'objet à partir d'un tableau associatif.
+    // Les clés du tableau servent à construire dynamiquement les noms des setters à appeler.
+    // __construct() pourra appeler hydrate() automatiquement lors de l'instanciation si des données sont fournies.
 
     public function hydrate(array $donnees){
         foreach ($donnees as $key => $value) {
@@ -104,6 +116,8 @@ class Game
         }
     }
 
+    // L'instanciation se fait pas le biais du mot-clé new.
+    // New appelle automatiquement la méthode magique __construct lors de l'instanciation.
     // Le = [] signifie : Si aucun tableau n’est fourni, utilise un tableau vide par défaut.
     // Toute valeur par défaut peut être définie grâce à cette syntaxe.
     public function __construct(array $donnees = []){
