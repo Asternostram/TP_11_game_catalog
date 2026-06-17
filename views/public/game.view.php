@@ -7,33 +7,37 @@
     <section class="game-grid">
         <?php
             if (!empty($catalogGames)) {
-                foreach ($catalogGames as $game) {
+                foreach ($catalogGames as $catalogGame) {
                     /*
+                        Chaque $catalogGame est un objet GameCatalog préparé par le manager.
+                        La vue ne fait donc aucune requête SQL : elle prépare seulement
+                        quelques libellés d'affichage puis produit le HTML.
+
                         htmlspecialchars() est utilisé avant l'affichage afin d'éviter
                         qu'une donnée issue de la base soit interprétée comme du code HTML.
                     */
-                    $editeurLabel = htmlspecialchars($game['editeur']['nom']);
-                    $editeurLabel .= ' (' . htmlspecialchars($game['editeur']['pays']) . ')';
+                    $editeurLabel = htmlspecialchars($catalogGame->getNomEditeur());
+                    $editeurLabel .= ' (' . htmlspecialchars($catalogGame->getPaysEditeur()) . ')';
 
-                    $developpeurLabel = htmlspecialchars($game['developpeur']['nom']);
-                    $developpeurLabel .= ' (' . htmlspecialchars($game['developpeur']['pays']) . ')';
+                    $developpeurLabel = htmlspecialchars($catalogGame->getNomDeveloppeur());
+                    $developpeurLabel .= ' (' . htmlspecialchars($catalogGame->getPaysDeveloppeur()) . ')';
         ?>
                     <article class="game-card">
                         <img
                             class="game-card__image"
-                            src="<?= BASE_URL . htmlspecialchars($game['imagePath']) ?>"
-                            alt="Jaquette de <?= htmlspecialchars($game['titre']) ?>"
+                            src="<?= BASE_URL . htmlspecialchars($catalogGame->getImagePath()) ?>"
+                            alt="Jaquette de <?= htmlspecialchars($catalogGame->getTitre()) ?>"
                         >
 
                         <div class="game-card__content">
-                            <h2><?= htmlspecialchars($game['titre']) ?></h2>
+                            <h2><?= htmlspecialchars($catalogGame->getTitre()) ?></h2>
 
                             <p class="game-card__date">
-                                Sortie : <?= htmlspecialchars($game['releaseDate']) ?>
+                                Sortie : <?= htmlspecialchars($catalogGame->getReleaseDate()) ?>
                             </p>
 
                             <p>
-                                <?= htmlspecialchars($game['description']) ?>
+                                <?= htmlspecialchars($catalogGame->getDescription()) ?>
                             </p>
 
                             <p class="game-card__meta">
@@ -43,6 +47,9 @@
                             <p class="game-card__meta">
                                 Développeur : <?= $developpeurLabel ?>
                             </p>
+                            <a class="game-card__link" href="<?= BASE_URL ?>index.php?controller=game&action=show&id=<?= htmlspecialchars($catalogGame->getIdGame()) ?>">
+                                Voir le détail
+                            </a>
                         </div>
                     </article>
         <?php

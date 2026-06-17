@@ -34,6 +34,8 @@ main {
 }
 
 .game-card {
+    display: flex;
+    flex-direction: column;
     width: 280px;
     background-color: #ffffff;
     border-radius: 12px;
@@ -49,6 +51,9 @@ main {
 }
 
 .game-card__content {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
     padding: 1rem;
 }
 
@@ -60,5 +65,42 @@ main {
 .game-card__date,
 .game-card__meta {
     font-size: 0.9rem;
+    color: #555;
+}
+
+.game-card__link,
+.back-link {
+    display: inline-block;
+    align-self: center;
+    margin-top: auto;
+    padding: 0.6rem 1rem;
+    border-radius: 8px;
+    text-decoration: none;
+    font-weight: bold;
+}
+
+.game-detail-page {
+    padding: 2rem;
+}
+
+.game-detail {
+    display: flex;
+    gap: 2rem;
+    align-items: flex-start;
+}
+
+.game-detail__image {
+    width: 320px;
+    max-width: 100%;
+    border-radius: 12px;
+    object-fit: cover;
+}
+
+.game-detail__content {
+    max-width: 700px;
+}
+
+.game-detail__date,
+.game-detail__meta {
     color: #555;
 }

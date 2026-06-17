@@ -58,9 +58,11 @@ config/config.php : définit `BASE_URL` et `ROOT_PATH`.
 
 config/connexion.php : crée l'objet PDO `$bdd`.
 
-models/classes/game.class.php : classe métier `Game`.
+models/classes/game.class.php : classe métier `Game`, utilisée pour représenter une ligne simple de la table `game`.
 
-models/managers/game.manager.php : manager chargé des requêtes SQL liées aux jeux. Il contient notamment `findAll()` pour l'hydratation simple et `getAllFull()` pour le catalogue avec jointures SQL.
+models/classes/gameCatalog.class.php : classe dédiée au catalogue public. Elle regroupe les informations issues des jointures SQL : jeu, éditeur, développeur et pays associés.
+
+models/managers/game.manager.php : manager chargé des requêtes SQL liées aux jeux. Il contient notamment `findAll()` pour l'hydratation simple et `getAllFull()` pour le catalogue public.
 
 controllers/public/game.controller.php : contrôleur du catalogue public.
 
@@ -72,8 +74,9 @@ Fonctionnalités présentes :
 
 - connexion PDO ;
 - classe `Game` avec hydratation ;
+- classe `GameCatalog` pour éviter de manipuler dans la vue un tableau de tableaux issu des jointures ;
 - `GameManager::findAll()` pour récupérer des objets `Game` simples ;
-- `GameManager::getAllFull()` avec `JOIN` pour afficher les données lisibles du catalogue ;
+- `GameManager::getAllFull()` avec `JOIN` pour récupérer les objets `GameCatalog` du catalogue ;
 - route publique du catalogue ;
 - affichage des jeux sous forme de cards ;
 - affichage de l'éditeur, du développeur et de leurs pays ;

@@ -8,7 +8,7 @@
         Fichier temporaire de test du manager.
         Il vérifie à la fois :
         - findAll(), qui hydrate des objets Game simples ;
-        - getAllFull(), qui utilise des JOIN pour préparer les données du catalogue.
+        - getAllFull(), qui utilise des JOIN et retourne des objets GameCatalog.
     */
     $gameManager = new GameManager($bdd);
 

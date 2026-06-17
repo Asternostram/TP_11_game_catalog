@@ -1,6 +1,7 @@
 <?php
 
     require_once ROOT_PATH . '/models/classes/game.class.php';
+    require_once ROOT_PATH . '/models/classes/gameCatalog.class.php';
 
     class GameManager {
         /*
@@ -24,12 +25,17 @@
             $this->setBdd($bdd);
         }
 
+
+        /* ------------------------------------------- */
+        /* ------------- Méthode findAll ------------- */
+        /* ------------------------------------------- */
+
         /*
             Récupère tous les jeux sous forme d'objets Game.
 
-            Cette méthode reste utile pour tester l'hydratation simple :
-            une ligne de la table game devient un objet Game.
-            Les alias SQL sont nécessaires pour que hydrate() appelle les bons setters.
+            Cette méthode travaille uniquement avec la table game.
+            Une ligne de la table devient donc un objet Game grâce à hydrate().
+            Les alias SQL font correspondre les colonnes SQL aux setters PHP.
         */
         public function findAll(){
             $games = [];
@@ -58,31 +64,51 @@
             return $games;
         }
 
-        /*
-            Récupère les jeux avec leurs informations lisibles pour le catalogue.
+        /* ------------------------------------------ */
+        /* ----------- Méthode getAllFull ----------- */
+        /* ------------------------------------------ */
 
-            On utilise des JOIN pour réunir les données utiles à l'affichage dans une seule requête SQL.
-            Le résultat n'est pas hydraté en objet Game, car il ne représente plus seulement une ligne de la table game.
-            Il contient aussi des données d'éditeur, de développeur et de nationalité.
+        /*
+            Récupère les jeux avec les informations nécessaires au catalogue public.
+
+            Cette méthode utilise des JOIN car l'affichage demande des données
+            provenant de plusieurs tables : game, editeur, developpeur et nationalite.
+
+            Le résultat est hydraté dans des objets GameCatalog.
+            On évite ainsi de modifier Game avec des propriétés qui ne viennent pas
+            directement de la table game, tout en évitant de manipuler dans la vue
+            un tableau de tableaux difficile à lire.
         */
         public function getAllFull(){
-            $games = [];
+            $catalogGames = [];
 
+            /*
+                Les alias SQL servent ici à préparer l'hydratation de GameCatalog.
+
+                Exemple :
+                - g.id_game devient idGame pour appeler setIdGame() ;
+                - e.nom_editeur devient nomEditeur pour appeler setNomEditeur() ;
+                - nd.pays devient paysDeveloppeur pour appeler setPaysDeveloppeur().
+
+                Les alias de table g, e, d, ne et nd permettent aussi de distinguer
+                clairement les tables utilisées, notamment nationalite qui est jointe
+                deux fois : une fois pour l'éditeur et une fois pour le développeur.
+            */
             $req = $this->bdd->prepare('
                 SELECT
-                    g.id_game AS game_id,
-                    g.titre AS game_titre,
-                    g.description AS game_description,
-                    g.releaseDate AS game_releaseDate,
-                    g.image_path AS game_imagePath,
+                    g.id_game AS idGame,
+                    g.titre AS titre,
+                    g.description AS description,
+                    g.releaseDate AS releaseDate,
+                    g.image_path AS imagePath,
 
-                    e.id_editeur AS editeur_id,
-                    e.nom_editeur AS editeur_nom,
-                    ne.pays AS editeur_pays,
+                    e.id_editeur AS idEditeur,
+                    e.nom_editeur AS nomEditeur,
+                    ne.pays AS paysEditeur,
 
-                    d.id_developpeur AS developpeur_id,
-                    d.nom_developpeur AS developpeur_nom,
-                    nd.pays AS developpeur_pays
+                    d.id_developpeur AS idDeveloppeur,
+                    d.nom_developpeur AS nomDeveloppeur,
+                    nd.pays AS paysDeveloppeur
 
                 FROM game g
 
@@ -104,30 +130,75 @@
             $req->execute();
 
             while ($donnees = $req->fetch(PDO::FETCH_ASSOC)) {
-                /*
-                    On reconstruit un tableau plus lisible pour la vue.
-                    Les données liées sont regroupées dans un tableau de tableaux.
-                */
-                $games[] = [
-                    'id' => $donnees['game_id'],
-                    'titre' => $donnees['game_titre'],
-                    'description' => $donnees['game_description'],
-                    'releaseDate' => $donnees['game_releaseDate'],
-                    'imagePath' => $donnees['game_imagePath'],
-                    'editeur' => [
-                        'id' => $donnees['editeur_id'],
-                        'nom' => $donnees['editeur_nom'],
-                        'pays' => $donnees['editeur_pays']
-                    ],
-                    'developpeur' => [
-                        'id' => $donnees['developpeur_id'],
-                        'nom' => $donnees['developpeur_nom'],
-                        'pays' => $donnees['developpeur_pays']
-                    ]
-                ];
+                // Chaque ligne de jointure est transformée en objet dédié au catalogue.
+                $catalogGames[] = new GameCatalog($donnees);
             }
 
-            return $games;
+            return $catalogGames;
+        }
+
+        /* ------------------------------------------ */
+        /* ----------- Méthode getOneFull ----------- */
+        /* ------------------------------------------ */
+
+        /*
+            Récupère les informations principales d'un seul jeu pour la page détail.
+
+            L'id sera fourni par l'URL dans le contrôleur.
+            On utilise donc un marqueur nommé :idGame pour éviter de coller directement
+            une valeur extérieure dans la requête SQL.
+        */
+        public function getOneFull($idGame){
+            $req = $this->bdd->prepare('
+                SELECT
+                    g.id_game AS idGame,
+                    g.titre AS titre,
+                    g.description AS description,
+                    g.releaseDate AS releaseDate,
+                    g.image_path AS imagePath,
+
+                    e.id_editeur AS idEditeur,
+                    e.nom_editeur AS nomEditeur,
+                    ne.pays AS paysEditeur,
+
+                    d.id_developpeur AS idDeveloppeur,
+                    d.nom_developpeur AS nomDeveloppeur,
+                    nd.pays AS paysDeveloppeur
+
+                FROM game g
+
+                INNER JOIN editeur e
+                    ON g.id_editeur = e.id_editeur
+
+                INNER JOIN nationalite ne
+                    ON e.id_pays = ne.id_pays
+
+                INNER JOIN developpeur d
+                    ON g.id_developpeur = d.id_developpeur
+
+                INNER JOIN nationalite nd
+                    ON d.id_pays = nd.id_pays
+
+                WHERE g.id_game = :idGame
+            ');
+
+            /*
+                Le tableau donné à execute() associe le marqueur nommé :idGame
+                à la vraie valeur PHP contenue dans $idGame.
+                La requête reste préparée : la valeur n'est jamais concaténée au SQL.
+            */
+            $req->execute([
+                'idGame' => $idGame
+            ]);
+
+            $donnees = $req->fetch(PDO::FETCH_ASSOC);
+
+            // Si aucun jeu ne correspond à l'id demandé, fetch() renvoie false.
+            if ($donnees === false) {
+                return null;
+            }
+
+            return new GameCatalog($donnees);
         }
     }
 
