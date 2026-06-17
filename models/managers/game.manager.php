@@ -27,7 +27,7 @@
 
 
         /* ------------------------------------------- */
-        /* ------------- Méthode findAll ------------- */
+        /* ------------- Méthode getAll ------------- */
         /* ------------------------------------------- */
 
         /*
@@ -37,7 +37,7 @@
             Une ligne de la table devient donc un objet Game grâce à hydrate().
             Les alias SQL font correspondre les colonnes SQL aux setters PHP.
         */
-        public function findAll(){
+        public function getAll(){
             $games = [];
 
             $req = $this->bdd->prepare('

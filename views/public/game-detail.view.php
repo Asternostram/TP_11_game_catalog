@@ -32,6 +32,34 @@
                 <?= htmlspecialchars($catalogGame->getNomDeveloppeur()) ?>
                 (<?= htmlspecialchars($catalogGame->getPaysDeveloppeur()) ?>)
             </p>
+
+            <section class="game-detail__section">
+                <h2>Genres</h2>
+
+                <?php if (!empty($genres)) { ?>
+                    <ul class="tag-list">
+                        <?php foreach ($genres as $genre) { ?>
+                            <li><?= htmlspecialchars($genre->getLibGenre()) ?></li>
+                        <?php } ?>
+                    </ul>
+                <?php } else { ?>
+                    <p>Aucun genre renseigné.</p>
+                <?php } ?>
+            </section>
+
+            <section class="game-detail__section">
+                <h2>Thèmes</h2>
+
+                <?php if (!empty($themes)) { ?>
+                    <ul class="tag-list">
+                        <?php foreach ($themes as $theme) { ?>
+                            <li><?= htmlspecialchars($theme->getLibTheme()) ?></li>
+                        <?php } ?>
+                    </ul>
+                <?php } else { ?>
+                    <p>Aucun thème renseigné.</p>
+                <?php } ?>
+            </section>
         </div>
     </article>
 </main>

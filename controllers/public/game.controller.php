@@ -1,6 +1,8 @@
 <?php
 
 require_once ROOT_PATH . '/models/managers/game.manager.php';
+require_once ROOT_PATH . '/models/managers/genre.manager.php';
+require_once ROOT_PATH . '/models/managers/theme.manager.php';
 
 /*
     Contrôleur public des jeux.
@@ -11,6 +13,8 @@ require_once ROOT_PATH . '/models/managers/game.manager.php';
 */
 
 $gameManager = new GameManager($bdd);
+$genreManager = new GenreManager($bdd);
+$themeManager = new ThemeManager($bdd);
 
 switch ($action) {
     case 'index':
@@ -54,6 +58,13 @@ switch ($action) {
             echo "Erreur 404 : jeu introuvable.";
             break;
         }
+
+        /*
+            La page détail affiche plus d'informations que la card du catalogue.
+            On récupère donc ici les genres et les thèmes liés au jeu demandé.
+        */
+        $genres = $genreManager->findByGame($idGame);
+        $themes = $themeManager->findByGame($idGame);
 
         require_once ROOT_PATH . '/views/public/game-detail.view.php';
         break;
