@@ -18,11 +18,11 @@ class NationaliteManager{
     }
 
     /* --------------------------------------------- */
-    /* ----------- Méthode findAll ----------------- */
+    /* ------------ Méthode getAll ------------------ */
     /* --------------------------------------------- */
 
     // Récupère toutes les nationalités sous forme de tableau d'objets Nationalite.
-    public function findAll(){
+    public function getAll(){
         $nationalites = [];
 
         $req = $this->bdd->prepare('
@@ -43,16 +43,16 @@ class NationaliteManager{
     }
 
     /* ------------------------------------------------------- */
-    /* ----------- Méthode findAllById ---------------- */
+    /* ----------- Méthode getAllById ----------------- */
     /* ------------------------------------------------------- */
 
     // Récupère toutes les nationalités dans un tableau indexé par idPays.
     // Cette structure permet de retrouver directement un pays à partir de son identifiant,
     // sans devoir reparcourir toute la liste des nationalités à chaque recherche.
-    public function findAllById(){
+    public function getAllById(){
         $nationalitesById = [];
 
-        $nationalites = $this->findAll();
+        $nationalites = $this->getAll();
 
         foreach ($nationalites as $nationalite){
             $nationalitesById[$nationalite->getIdPays()] = $nationalite;

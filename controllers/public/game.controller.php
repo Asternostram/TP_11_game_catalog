@@ -11,7 +11,7 @@ require_once ROOT_PATH . '/models/managers/venduPar.manager.php';
     Contrôleur public des jeux.
 
     Son rôle n'est pas d'exécuter directement du SQL, ni d'afficher du HTML.
-    Il appelle le manager adapté, récupère les données nécessaires,
+    Il appelle les managers adaptés, récupère les données nécessaires,
     puis charge la vue correspondant à l'action demandée.
 */
 
@@ -38,20 +38,18 @@ switch ($action) {
 
     case 'show':
         /*
-            L'id du jeu vient de l'URL.
-            On vérifie donc qu'il existe et qu'il contient uniquement des chiffres
-            avant de le convertir en entier.
-
-            ctype_digit() vérifie qu'une chaîne ne contient que des chiffres.
-            Cela évite d'accepter une valeur du type "1abc" ou "test".
+            L'id du jeu vient de l'URL via $_GET.
+            filter_var() vérifie que la valeur reçue correspond bien à un entier.
+            On refuse aussi les valeurs inférieures ou égales à 0, car un identifiant
+            de jeu doit être strictement positif.
         */
-        if (!isset($_GET['id']) || !ctype_digit($_GET['id']) || (int) $_GET['id'] <= 0) {
+        $idGame = filter_var($_GET['id'] ?? null, FILTER_VALIDATE_INT);
+
+        if ($idGame === false || $idGame <= 0) {
             http_response_code(400);
             echo "Erreur 400 : identifiant de jeu invalide.";
             break;
         }
-
-        $idGame = (int) $_GET['id'];
 
         /*
             getOneFull() utilise une requête préparée avec un marqueur nommé.
@@ -67,7 +65,7 @@ switch ($action) {
 
         /*
             La page détail affiche plus d'informations que la card du catalogue.
-            On récupère donc ici les genres et les thèmes liés au jeu demandé.
+            On récupère donc les genres, thèmes et plateformes liés au jeu demandé.
         */
         $genres = $genreManager->findByGame($idGame);
         $themes = $themeManager->findByGame($idGame);
@@ -83,7 +81,6 @@ switch ($action) {
 
         require_once ROOT_PATH . '/views/public/game-detail.view.php';
         break;
-
 
     default:
         http_response_code(404);

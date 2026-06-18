@@ -18,12 +18,12 @@ class EditeurManager {
     }
 
     /* --------------------------------------- */
-    /* ----------- Méthode findAll ----------- */
+    /* ------------ Méthode getAll ----------- */
     /* --------------------------------------- */
 
     // Récupère tous les éditeurs sous forme de liste classique.
     // Utile pour afficher tous les éditeurs dans une page ou un select.
-    public function findAll(){
+    public function getAll(){
         $editeurs = [];
 
         $req = $this->bdd->prepare('
@@ -45,16 +45,16 @@ class EditeurManager {
     }
 
     /* ------------------------------------------ */
-    /* ----------- Méthode findAllById ---------- */
+    /* ----------- Méthode getAllById ---------- */
     /* ------------------------------------------ */
 
     // Récupère tous les éditeurs dans un tableau indexé par idEditeur.
     // Cette structure permet de retrouver directement un éditeur à partir de son identifiant,
     // sans devoir reparcourir toute la liste à chaque recherche.
-    public function findAllById(){
+    public function getAllById(){
         $editeursById = [];
 
-        $editeurs = $this->findAll();
+        $editeurs = $this->getAll();
 
         foreach ($editeurs as $editeur) {
             $editeursById[$editeur->getIdEditeur()] = $editeur;

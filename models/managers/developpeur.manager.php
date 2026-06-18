@@ -18,12 +18,12 @@ class DeveloppeurManager {
     }
 
     /* --------------------------------------- */
-    /* ----------- Méthode findAll ----------- */
+    /* ------------ Méthode getAll ----------- */
     /* --------------------------------------- */
 
     // Récupère tous les développeurs sous forme de liste classique.
     // Utile pour afficher une liste complète ou alimenter un futur formulaire.
-    public function findAll(){
+    public function getAll(){
         $developpeurs = [];
 
         $req = $this->bdd->prepare('
@@ -45,16 +45,16 @@ class DeveloppeurManager {
     }
 
     /* ------------------------------------------ */
-    /* ----------- Méthode findAllById ---------- */
+    /* ----------- Méthode getAllById ---------- */
     /* ------------------------------------------ */
 
     // Récupère tous les développeurs dans un tableau indexé par idDeveloppeur.
     // Cette structure permet de retrouver directement un développeur à partir de son identifiant,
     // sans devoir reparcourir toute la liste à chaque recherche.
-    public function findAllById(){
+    public function getAllById(){
         $developpeursById = [];
 
-        $developpeurs = $this->findAll();
+        $developpeurs = $this->getAll();
 
         foreach ($developpeurs as $developpeur) {
             $developpeursById[$developpeur->getIdDeveloppeur()] = $developpeur;

@@ -83,10 +83,15 @@ main {
     font-size: 1.2rem;
 }
 
-.game-card__date,
-.game-card__meta {
+.game-card__date {
     font-size: 0.9rem;
     color: #555;
+}
+
+.game-card__price {
+    margin-top: 0.5rem;
+    font-weight: bold;
+    color: #222;
 }
 
 .game-card__link {
@@ -215,4 +220,8 @@ main {
         width: 100%;
         max-width: 320px;
     }
+}
+.price-table th:last-child,
+.price-table td:last-child {
+    text-align: right;
 }

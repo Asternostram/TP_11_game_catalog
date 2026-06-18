@@ -33,7 +33,7 @@ class VenduPar {
     }
 
     public function setPrix($prix){
-        if ($prix >= 0) {
+        if ($prix !== null && $prix >= 0) {
             // Le prix peut contenir des décimales, on le caste donc en float.
             $this->prix = (float) $prix;
         }

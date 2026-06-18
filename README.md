@@ -60,26 +60,31 @@ config/connexion.php : crée l'objet PDO `$bdd`.
 
 models/classes/game.class.php : classe métier `Game`, utilisée pour représenter une ligne simple de la table `game`.
 
-models/classes/gameCatalog.class.php : classe dédiée au catalogue public. Elle regroupe les informations issues des jointures SQL : jeu, éditeur, développeur et pays associés.
+models/classes/gameCatalog.class.php : classe dédiée au catalogue public et à la page détail. Elle regroupe les informations issues des jointures SQL : jeu, éditeur, développeur et pays associés.
 
-models/managers/game.manager.php : manager chargé des requêtes SQL liées aux jeux. Il contient notamment `findAll()` pour l'hydratation simple et `getAllFull()` pour le catalogue public.
+models/managers/game.manager.php : manager chargé des requêtes SQL liées aux jeux. Il contient notamment `getAll()` pour l'hydratation simple, `getAllFull()` pour le catalogue public et `getOneFull()` pour la page détail.
 
-controllers/public/game.controller.php : contrôleur du catalogue public.
+controllers/public/game.controller.php : contrôleur public du catalogue et de la page détail.
 
 views/public/game.view.php : vue du catalogue public.
+
+views/public/game-detail.view.php : vue de détail d'un jeu.
 
 ## État actuel
 
 Fonctionnalités présentes :
 
 - connexion PDO ;
-- classe `Game` avec hydratation ;
-- classe `GameCatalog` pour éviter de manipuler dans la vue un tableau de tableaux issu des jointures ;
-- `GameManager::findAll()` pour récupérer des objets `Game` simples ;
+- classes métier avec hydratation ;
+- classe `GameCatalog` pour éviter de manipuler dans les vues un tableau de tableaux issu des jointures ;
+- `GameManager::getAll()` pour récupérer des objets `Game` simples ;
 - `GameManager::getAllFull()` avec `JOIN` pour récupérer les objets `GameCatalog` du catalogue ;
+- `GameManager::getOneFull()` pour récupérer un jeu complet sur la page détail ;
 - route publique du catalogue ;
+- route de détail d'un jeu ;
 - affichage des jeux sous forme de cards ;
-- affichage de l'éditeur, du développeur et de leurs pays ;
+- affichage du prix minimum sur les cards ;
+- page détail avec description complète, éditeur, développeur, genres, thèmes, plateformes et prix par distributeur ;
 - image par défaut pour les jeux ;
 - données de test SQL.
 
@@ -95,10 +100,9 @@ Les fichiers `.log`, s'ils sont présents, servent uniquement à conserver des t
 
 ## Prochaines améliorations possibles
 
-- créer une page détail d'un jeu ;
-- afficher genres, thèmes, plateformes et distributeurs ;
 - ajouter l'authentification ;
 - ajouter un back-office ;
+- préparer le CRUD des principales tables ;
 - gérer les commentaires ;
 - ajouter l'upload d'images ;
 - améliorer la gestion d'erreurs avec `try/catch` et `throw new Exception(...)`.

@@ -7,11 +7,11 @@
     $editeurManager = new EditeurManager($bdd);
 
     echo '<pre>';
-    var_dump($editeurManager->findAll());
+    var_dump($editeurManager->getAll());
     echo '</pre>';
 
     echo '<pre>';
-    var_dump($editeurManager->findAllById());
+    var_dump($editeurManager->getAllById());
     echo '</pre>';
 
 ?>

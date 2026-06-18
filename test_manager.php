@@ -7,13 +7,13 @@
     /*
         Fichier temporaire de test du manager.
         Il vérifie à la fois :
-        - findAll(), qui hydrate des objets Game simples ;
+        - getAll(), qui hydrate des objets Game simples ;
         - getAllFull(), qui utilise des JOIN et retourne des objets GameCatalog.
     */
     $gameManager = new GameManager($bdd);
 
     echo '<pre>';
-    var_dump($gameManager->findAll());
+    var_dump($gameManager->getAll());
     echo '</pre>';
 
     echo '<pre>';

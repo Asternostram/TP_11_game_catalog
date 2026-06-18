@@ -7,11 +7,11 @@
     $developpeurManager = new DeveloppeurManager($bdd);
 
     echo '<pre>';
-    var_dump($developpeurManager->findAll());
+    var_dump($developpeurManager->getAll());
     echo '</pre>';
 
     echo '<pre>';
-    var_dump($developpeurManager->findAllById());
+    var_dump($developpeurManager->getAllById());
     echo '</pre>';
 
 ?>
