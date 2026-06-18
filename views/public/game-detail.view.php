@@ -106,7 +106,7 @@
                                 <?php
                                     /*
                                         VenduPar contient l'id du distributeur et le prix.
-                                        Le nom du distributeur est récupéré grâce au tableau
+                                        Le nom du distributeur est retrouvé grâce au tableau
                                         $distributeursById préparé par le contrôleur.
                                     */
                                     $distributeurLabel = 'Distributeur inconnu';
@@ -117,8 +117,9 @@
                                     }
 
                                     /*
-                                        number_format() sert uniquement à formater le prix pour l'affichage.
-                                        La valeur reste numérique dans l'objet VenduPar.
+                                        number_format() sert uniquement à préparer le prix
+                                        pour l'affichage : deux décimales, virgule décimale
+                                        et ajout du symbole euro.
                                     */
                                     $prixLabel = number_format($vente->getPrix(), 2, ',', ' ') . ' €';
                                 ?>
@@ -132,6 +133,73 @@
                     </table>
                 <?php } else { ?>
                     <p>Aucun prix renseigné.</p>
+                <?php } ?>
+            </section>
+
+            <section class="game-detail__section">
+                <h2>Commentaires</h2>
+
+                <?php if (!empty($commentaires)) { ?>
+                    <div class="comment-list">
+                        <?php foreach ($commentaires as $commentaire) { ?>
+                            <?php
+                                /*
+                                    Commentaire contient l'id de l'utilisateur.
+                                    Le nom de l'auteur est retrouvé grâce au tableau $usersById
+                                    préparé par le contrôleur.
+                                */
+                                $authorLabel = 'Utilisateur inconnu';
+
+                                if (isset($usersById[$commentaire->getIdUser()])) {
+                                    $user = $usersById[$commentaire->getIdUser()];
+                                    $authorLabel = htmlspecialchars($user->getPrenom()) . ' ' . htmlspecialchars($user->getNom());
+                                }
+                            ?>
+
+                            <article class="comment-card">
+                                <div class="comment-card__header">
+                                    <h3><?= $authorLabel ?></h3>
+                                    <span><?= htmlspecialchars($commentaire->getNote()) ?>/20</span>
+                                </div>
+
+                                <p><?= htmlspecialchars($commentaire->getCommentaire()) ?></p>
+                            </article>
+                        <?php } ?>
+                    </div>
+                <?php } else { ?>
+                    <p>Aucun commentaire pour le moment.</p>
+                <?php } ?>
+
+                <?php if (isset($_SESSION['user'])) { ?>
+                    <form class="comment-form" method="POST" action="<?= BASE_URL ?>index.php?controller=commentaire&action=store">
+                        <h3>Ajouter un commentaire</h3>
+
+                        <input type="hidden" name="idGame" value="<?= htmlspecialchars($game->getIdGame()) ?>">
+
+                        <div class="form-group">
+                            <label for="note">
+                                Note sur 20
+                            </label>
+                            <input type="number" id="note" name="note" min="0" max="20" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="commentaire">
+                                Commentaire
+                            </label>
+                            <textarea id="commentaire" name="commentaire" rows="4" required
+                            ></textarea>
+                        </div>
+
+                        <button type="submit">Publier le commentaire</button>
+                    </form>
+                <?php } else { ?>
+                    <p class="comment-info">
+                        <a href="<?= BASE_URL ?>index.php?controller=auth&action=login">
+                            Connectez-vous
+                        </a>
+                        pour pouvoir commenter ce jeu.
+                    </p>
                 <?php } ?>
             </section>
         </div>

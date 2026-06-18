@@ -9,6 +9,8 @@ require_once ROOT_PATH . '/models/managers/theme.manager.php';
 require_once ROOT_PATH . '/models/managers/plateforme.manager.php';
 require_once ROOT_PATH . '/models/managers/distributeur.manager.php';
 require_once ROOT_PATH . '/models/managers/venduPar.manager.php';
+require_once ROOT_PATH . '/models/managers/commentaire.manager.php';
+require_once ROOT_PATH . '/models/managers/user.manager.php';
 
 /*
     Contrôleur public des jeux.
@@ -27,6 +29,8 @@ $themeManager = new ThemeManager($bdd);
 $plateformeManager = new PlateformeManager($bdd);
 $distributeurManager = new DistributeurManager($bdd);
 $venduParManager = new VenduParManager($bdd);
+$commentaireManager = new CommentaireManager($bdd);
+$userManager = new UserManager($bdd);
 
 switch ($action) {
     case 'index':
@@ -94,6 +98,14 @@ switch ($action) {
 
         $ventes = $venduParManager->findByGame($idGame);
         $distributeursById = $distributeurManager->getAllById();
+
+        /*
+            Les commentaires sont visibles sur la fiche détail.
+            On récupère les commentaires liés au jeu, puis les utilisateurs indexés par id
+            afin d'afficher le nom de l'auteur de chaque commentaire.
+        */
+        $commentaires = $commentaireManager->findByGame($idGame);
+        $usersById = $userManager->getAllById();
 
         require_once ROOT_PATH . '/views/public/game-detail.view.php';
         break;

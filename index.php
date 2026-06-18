@@ -54,6 +54,10 @@
                 require_once ROOT_PATH . '/controllers/admin/admin.controller.php';
                 break;
 
+            case 'commentaire':
+                require_once ROOT_PATH . '/controllers/public/commentaire.controller.php';
+                break;
+
             default:
                 http_response_code(404);
                 echo "Erreur 404 : Page introuvable";

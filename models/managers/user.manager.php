@@ -89,6 +89,28 @@ class UserManager {
 
         return new User($donnees);
     }
+
+    /* ------------------------------------------ */
+    /* ----------- Méthode getAllById ----------- */
+    /* ------------------------------------------ */
+
+    /*
+        Récupère tous les utilisateurs dans un tableau indexé par idUser.
+
+        Cette structure permet de retrouver rapidement l'auteur d'un commentaire
+        à partir de son identifiant, sans reparcourir toute la liste des utilisateurs.
+    */
+    public function getAllById(){
+        $usersById = [];
+
+        $users = $this->getAll();
+
+        foreach ($users as $user) {
+            $usersById[$user->getIdUser()] = $user;
+        }
+
+        return $usersById;
+    }
 }
 
 ?>
