@@ -97,9 +97,9 @@
             $req = $this->bdd->prepare('
                 SELECT
                     g.id_game AS idGame,
-                    g.titre AS titre,
-                    g.description AS description,
-                    g.releaseDate AS releaseDate,
+                    g.titre,
+                    g.description,
+                    g.releaseDate,
                     g.image_path AS imagePath,
 
                     e.id_editeur AS idEditeur,
@@ -108,7 +108,9 @@
 
                     d.id_developpeur AS idDeveloppeur,
                     d.nom_developpeur AS nomDeveloppeur,
-                    nd.pays AS paysDeveloppeur
+                    nd.pays AS paysDeveloppeur,
+
+                    MIN(vp.prix) AS prixMin
 
                 FROM game g
 
@@ -123,6 +125,22 @@
 
                 INNER JOIN nationalite nd
                     ON d.id_pays = nd.id_pays
+
+                LEFT JOIN vendu_par vp
+                    ON g.id_game = vp.id_game
+
+                GROUP BY
+                    g.id_game,
+                    g.titre,
+                    g.description,
+                    g.releaseDate,
+                    g.image_path,
+                    e.id_editeur,
+                    e.nom_editeur,
+                    ne.pays,
+                    d.id_developpeur,
+                    d.nom_developpeur,
+                    nd.pays
 
                 ORDER BY g.titre ASC
             ');

@@ -25,6 +25,10 @@
         private $nomDeveloppeur;
         private $paysDeveloppeur;
 
+        // Prix minimum trouvé parmi les distributeurs du jeu.
+        // Cette donnée sert à afficher une information synthétique sur la card catalogue.
+        private $prixMin;
+
 
         /* -------------------------------- */
         /* ------------- Getters ---------- */
@@ -72,6 +76,10 @@
 
         public function getPaysDeveloppeur(){
             return $this->paysDeveloppeur;
+        }
+
+        public function getPrixMin(){
+            return $this->prixMin;
         }
 
 
@@ -158,6 +166,13 @@
 
             if (!empty($paysDeveloppeur)) {
                 $this->paysDeveloppeur = $paysDeveloppeur;
+            }
+        }
+
+        public function setPrixMin($prixMin){
+            if ($prixMin !== null && $prixMin >= 0) {
+                // Le prix peut contenir des décimales, on le caste donc en float.
+                $this->prixMin = (float) $prixMin;
             }
         }
 

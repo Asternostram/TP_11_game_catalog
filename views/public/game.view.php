@@ -15,14 +15,18 @@
 
                         htmlspecialchars() est utilisé avant l'affichage afin d'éviter
                         qu'une donnée issue de la base soit interprétée comme du code HTML.
+
+                        La card reste volontairement synthétique.
+                        Les informations complètes sont réservées à la page détail.
                     */
-                    $editeurLabel = htmlspecialchars($catalogGame->getNomEditeur());
-                    $editeurLabel .= ' (' . htmlspecialchars($catalogGame->getPaysEditeur()) . ')';
+                    $prixLabel = 'Prix non renseigné';
 
-                    $developpeurLabel = htmlspecialchars($catalogGame->getNomDeveloppeur());
-                    $developpeurLabel .= ' (' . htmlspecialchars($catalogGame->getPaysDeveloppeur()) . ')';
+                    if ($catalogGame->getPrixMin() !== null) {
+                        // number_format() sert uniquement à formater le prix pour l'affichage :
+                        // deux décimales, une virgule comme séparateur décimal, puis le symbole €.
+                        $prixLabel = 'À partir de ' . number_format($catalogGame->getPrixMin(), 2, ',', ' ') . ' €';
+                    }
         ?>
-
                     <article class="game-card">
                         <img
                             class="game-card__image"
@@ -37,18 +41,11 @@
                                 Sortie : <?= htmlspecialchars($catalogGame->getReleaseDate()) ?>
                             </p>
 
-                            <p class="game-card__meta">
-                                Éditeur : <?= $editeurLabel ?>
+                            <p class="game-card__price">
+                                <?= htmlspecialchars($prixLabel) ?>
                             </p>
 
-                            <p class="game-card__meta">
-                                Développeur : <?= $developpeurLabel ?>
-                            </p>
-
-                            <a
-                                class="game-card__link"
-                                href="<?= BASE_URL ?>index.php?controller=game&action=show&id=<?= htmlspecialchars($catalogGame->getIdGame()) ?>"
-                            >
+                            <a class="game-card__link" href="<?= BASE_URL ?>index.php?controller=game&action=show&id=<?= htmlspecialchars($catalogGame->getIdGame()) ?>">
                                 Voir le détail
                             </a>
                         </div>
