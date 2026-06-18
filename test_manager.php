@@ -6,9 +6,9 @@
 
     /*
         Fichier temporaire de test du manager.
-        Il vérifie à la fois :
+        Il vérifie :
         - getAll(), qui hydrate des objets Game simples ;
-        - getAllFull(), qui utilise des JOIN et retourne des objets GameCatalog.
+        - getById(), qui récupère un seul objet Game avec une requête préparée.
     */
     $gameManager = new GameManager($bdd);
 
@@ -17,7 +17,7 @@
     echo '</pre>';
 
     echo '<pre>';
-    var_dump($gameManager->getAllFull());
+    var_dump($gameManager->getById(1));
     echo '</pre>';
 
 ?>

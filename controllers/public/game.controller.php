@@ -1,6 +1,9 @@
 <?php
 
 require_once ROOT_PATH . '/models/managers/game.manager.php';
+require_once ROOT_PATH . '/models/managers/editeur.manager.php';
+require_once ROOT_PATH . '/models/managers/developpeur.manager.php';
+require_once ROOT_PATH . '/models/managers/nationalite.manager.php';
 require_once ROOT_PATH . '/models/managers/genre.manager.php';
 require_once ROOT_PATH . '/models/managers/theme.manager.php';
 require_once ROOT_PATH . '/models/managers/plateforme.manager.php';
@@ -16,6 +19,9 @@ require_once ROOT_PATH . '/models/managers/venduPar.manager.php';
 */
 
 $gameManager = new GameManager($bdd);
+$editeurManager = new EditeurManager($bdd);
+$developpeurManager = new DeveloppeurManager($bdd);
+$nationaliteManager = new NationaliteManager($bdd);
 $genreManager = new GenreManager($bdd);
 $themeManager = new ThemeManager($bdd);
 $plateformeManager = new PlateformeManager($bdd);
@@ -26,12 +32,12 @@ switch ($action) {
     case 'index':
     case 'list':
         /*
-            Le catalogue utilise une méthode avec JOIN.
-            Elle retourne des objets GameCatalog, pensés pour l'affichage public.
-            Cela permet d'avoir une vue plus lisible sans ajouter dans Game
-            des propriétés qui viennent d'autres tables.
+            Le catalogue affiche des objets Game simples.
+            Le prix minimum est récupéré séparément, car il vient de la table vendu_par
+            et ne fait pas partie des propriétés directes de la table game.
         */
-        $catalogGames = $gameManager->getAllFull();
+        $games = $gameManager->getAll();
+        $prixMinByGameId = $venduParManager->getMinPricesByGameId();
 
         require_once ROOT_PATH . '/views/public/game.view.php';
         break;
@@ -51,31 +57,41 @@ switch ($action) {
             break;
         }
 
-        /*
-            getOneFull() utilise une requête préparée avec un marqueur nommé.
-            L'id n'est donc pas concaténé directement dans le SQL.
-        */
-        $catalogGame = $gameManager->getOneFull($idGame);
+        $game = $gameManager->getById($idGame);
 
-        if ($catalogGame === null) {
+        if ($game === null) {
             http_response_code(404);
             echo "Erreur 404 : jeu introuvable.";
             break;
         }
 
         /*
-            La page détail affiche plus d'informations que la card du catalogue.
-            On récupère donc les genres, thèmes et plateformes liés au jeu demandé.
+            La fiche détail rassemble plusieurs informations liées au jeu.
+            Le contrôleur récupère ces données auprès des managers concernés,
+            puis les transmet à la vue.
         */
+        $editeursById = $editeurManager->getAllById();
+        $developpeursById = $developpeurManager->getAllById();
+        $nationalitesById = $nationaliteManager->getAllById();
+
+        $editeur = $editeursById[$game->getIdEditeur()] ?? null;
+        $developpeur = $developpeursById[$game->getIdDeveloppeur()] ?? null;
+
+        $paysEditeur = null;
+        $paysDeveloppeur = null;
+
+        if ($editeur !== null && isset($nationalitesById[$editeur->getIdPays()])) {
+            $paysEditeur = $nationalitesById[$editeur->getIdPays()];
+        }
+
+        if ($developpeur !== null && isset($nationalitesById[$developpeur->getIdPays()])) {
+            $paysDeveloppeur = $nationalitesById[$developpeur->getIdPays()];
+        }
+
         $genres = $genreManager->findByGame($idGame);
         $themes = $themeManager->findByGame($idGame);
         $plateformes = $plateformeManager->findByGame($idGame);
 
-        /*
-            La table vendu_par contient les prix d'un jeu selon ses distributeurs.
-            On récupère donc les lignes liées au jeu demandé, puis les distributeurs
-            dans un tableau indexé par id pour pouvoir retrouver leur nom facilement.
-        */
         $ventes = $venduParManager->findByGame($idGame);
         $distributeursById = $distributeurManager->getAllById();
 

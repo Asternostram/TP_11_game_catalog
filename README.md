@@ -24,6 +24,12 @@ http://localhost/TP_11_game_catalog/
 Catalogue public :
 http://localhost/TP_11_game_catalog/index.php?controller=game&action=list
 
+Page de connexion :
+http://localhost/TP_11_game_catalog/index.php?controller=auth&action=login
+
+Back-office :
+http://localhost/TP_11_game_catalog/index.php?controller=admin&action=index
+
 ## Comptes de test
 
 Mot de passe commun aux comptes de test :
@@ -58,17 +64,23 @@ config/config.php : définit `BASE_URL` et `ROOT_PATH`.
 
 config/connexion.php : crée l'objet PDO `$bdd`.
 
-models/classes/game.class.php : classe métier `Game`, utilisée pour représenter une ligne simple de la table `game`.
+models/classes/ : contient les classes métier du projet : `Game`, `Editeur`, `Developpeur`, `Nationalite`, `Genre`, `Theme`, `Plateforme`, `Distributeur`, `VenduPar` et `User`.
 
-models/classes/gameCatalog.class.php : classe dédiée au catalogue public et à la page détail. Elle regroupe les informations issues des jointures SQL : jeu, éditeur, développeur et pays associés.
-
-models/managers/game.manager.php : manager chargé des requêtes SQL liées aux jeux. Il contient notamment `getAll()` pour l'hydratation simple, `getAllFull()` pour le catalogue public et `getOneFull()` pour la page détail.
+models/managers/ : contient les managers chargés d'accéder à la base avec PDO.
 
 controllers/public/game.controller.php : contrôleur public du catalogue et de la page détail.
+
+controllers/public/auth.controller.php : contrôleur de connexion et déconnexion.
+
+controllers/admin/admin.controller.php : contrôleur minimal du back-office, réservé aux administrateurs.
 
 views/public/game.view.php : vue du catalogue public.
 
 views/public/game-detail.view.php : vue de détail d'un jeu.
+
+views/public/login.view.php : vue du formulaire de connexion.
+
+views/admin/dashboard.view.php : vue simplifiée du back-office.
 
 ## État actuel
 
@@ -76,17 +88,22 @@ Fonctionnalités présentes :
 
 - connexion PDO ;
 - classes métier avec hydratation ;
-- classe `GameCatalog` pour éviter de manipuler dans les vues un tableau de tableaux issu des jointures ;
-- `GameManager::getAll()` pour récupérer des objets `Game` simples ;
-- `GameManager::getAllFull()` avec `JOIN` pour récupérer les objets `GameCatalog` du catalogue ;
-- `GameManager::getOneFull()` pour récupérer un jeu complet sur la page détail ;
-- route publique du catalogue ;
-- route de détail d'un jeu ;
-- affichage des jeux sous forme de cards ;
-- affichage du prix minimum sur les cards ;
+- managers dédiés aux principales tables ;
+- catalogue public avec cards ;
+- prix minimum affiché sur les cards ;
 - page détail avec description complète, éditeur, développeur, genres, thèmes, plateformes et prix par distributeur ;
 - image par défaut pour les jeux ;
+- authentification avec `password_verify()` ;
+- session utilisateur ;
+- affichage dynamique du menu selon l'état connecté/admin ;
+- route back-office minimale réservée aux admins ;
 - données de test SQL.
+
+Choix d'accès retenu :
+
+- visiteur non connecté : catalogue et fiches détaillées ;
+- utilisateur connecté : catalogue, fiches détaillées, futurs commentaires ;
+- administrateur : droits utilisateur + accès au back-office.
 
 Des fichiers temporaires de test peuvent être présents pendant le développement. Ils servent au debug et ne représentent pas des pages finales de l'application.
 
@@ -100,9 +117,8 @@ Les fichiers `.log`, s'ils sont présents, servent uniquement à conserver des t
 
 ## Prochaines améliorations possibles
 
-- ajouter l'authentification ;
-- ajouter un back-office ;
 - préparer le CRUD des principales tables ;
 - gérer les commentaires ;
 - ajouter l'upload d'images ;
+- compléter le back-office ;
 - améliorer la gestion d'erreurs avec `try/catch` et `throw new Exception(...)`.

@@ -45,6 +45,39 @@ class VenduParManager {
         return $ventes;
     }
 
+    /* --------------------------------------------------- */
+    /* ----------- Méthode getMinPricesByGameId ---------- */
+    /* --------------------------------------------------- */
+
+    /*
+        Récupère le prix minimum de chaque jeu.
+
+        Cette méthode sert au catalogue : les cards doivent rester synthétiques,
+        donc on affiche seulement le prix le plus bas trouvé pour chaque jeu.
+
+        Le tableau retourné est indexé par idGame :
+        $prixMinByGameId[12] donne directement le prix minimum du jeu 12.
+    */
+    public function getMinPricesByGameId(){
+        $prixMinByGameId = [];
+
+        $req = $this->bdd->prepare('
+            SELECT
+                id_game AS idGame,
+                MIN(prix) AS prixMin
+            FROM vendu_par
+            GROUP BY id_game
+        ');
+
+        $req->execute();
+
+        while ($donnees = $req->fetch(PDO::FETCH_ASSOC)) {
+            $prixMinByGameId[$donnees['idGame']] = (float) $donnees['prixMin'];
+        }
+
+        return $prixMinByGameId;
+    }
+
     /* ---------------------------------------------- */
     /* ----------- Méthode findByGame --------------- */
     /* ---------------------------------------------- */

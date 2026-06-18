@@ -6,31 +6,45 @@
     <article class="game-detail">
         <img
             class="game-detail__image"
-            src="<?= BASE_URL . htmlspecialchars($catalogGame->getImagePath()) ?>"
-            alt="Jaquette de <?= htmlspecialchars($catalogGame->getTitre()) ?>"
+            src="<?= BASE_URL . htmlspecialchars($game->getImagePath()) ?>"
+            alt="Jaquette de <?= htmlspecialchars($game->getTitre()) ?>"
         >
 
         <div class="game-detail__content">
-            <h1><?= htmlspecialchars($catalogGame->getTitre()) ?></h1>
+            <h1><?= htmlspecialchars($game->getTitre()) ?></h1>
 
             <p class="game-detail__date">
-                Sortie : <?= htmlspecialchars($catalogGame->getReleaseDate()) ?>
+                Sortie : <?= htmlspecialchars($game->getReleaseDate()) ?>
             </p>
 
             <p>
-                <?= htmlspecialchars($catalogGame->getDescription()) ?>
+                <?= htmlspecialchars($game->getDescription()) ?>
             </p>
 
             <p class="game-detail__meta">
                 Éditeur :
-                <?= htmlspecialchars($catalogGame->getNomEditeur()) ?>
-                (<?= htmlspecialchars($catalogGame->getPaysEditeur()) ?>)
+                <?php if ($editeur !== null) { ?>
+                    <?= htmlspecialchars($editeur->getNomEditeur()) ?>
+
+                    <?php if ($paysEditeur !== null) { ?>
+                        (<?= htmlspecialchars($paysEditeur->getPays()) ?>)
+                    <?php } ?>
+                <?php } else { ?>
+                    Non renseigné
+                <?php } ?>
             </p>
 
             <p class="game-detail__meta">
                 Développeur :
-                <?= htmlspecialchars($catalogGame->getNomDeveloppeur()) ?>
-                (<?= htmlspecialchars($catalogGame->getPaysDeveloppeur()) ?>)
+                <?php if ($developpeur !== null) { ?>
+                    <?= htmlspecialchars($developpeur->getNomDeveloppeur()) ?>
+
+                    <?php if ($paysDeveloppeur !== null) { ?>
+                        (<?= htmlspecialchars($paysDeveloppeur->getPays()) ?>)
+                    <?php } ?>
+                <?php } else { ?>
+                    Non renseigné
+                <?php } ?>
             </p>
 
             <section class="game-detail__section">

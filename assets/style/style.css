@@ -8,19 +8,75 @@ body {
 /* ----------- Menu ------------ */
 /* ----------------------------- */
 
-nav {
-    padding: 1rem;
-    background-color: #222;
+.main-nav {
+    /*
+        La nav est organisée en deux zones :
+        - à gauche : les liens principaux ;
+        - à droite : l'utilisateur connecté et le bouton connexion/déconnexion.
+    */
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+
+    padding: 0.9rem 2rem;
+    background-color: #1f1f25;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.18);
 }
 
-nav a {
-    color: white;
+.main-nav__left,
+.main-nav__right {
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+}
+
+.main-nav__link {
+    color: #f5f5f5;
     text-decoration: none;
-    margin-right: 1rem;
+    font-weight: bold;
+    padding: 0.45rem 0.7rem;
+    border-radius: 8px;
+    transition: background-color 0.2s ease, color 0.2s ease;
 }
 
-nav a:hover {
-    text-decoration: underline;
+.main-nav__link:hover {
+    background-color: #33333c;
+    color: #ffffff;
+}
+
+.main-nav__link--admin {
+    /*
+        Le lien admin est volontairement différencié :
+        il signale visuellement l'accès au back-office.
+    */
+    background-color: #4b0082;
+    color: #ffffff;
+}
+
+.main-nav__link--admin:hover {
+    background-color: #5f11a4;
+}
+
+.main-nav__user {
+    color: #dddddd;
+    font-size: 0.95rem;
+}
+
+.main-nav__button {
+    display: inline-block;
+    padding: 0.5rem 0.9rem;
+    border-radius: 999px;
+    background-color: #ffffff;
+    color: #1f1f25;
+    text-decoration: none;
+    font-weight: bold;
+    transition: background-color 0.2s ease, transform 0.2s ease;
+}
+
+.main-nav__button:hover {
+    background-color: #e7e7e7;
+    transform: translateY(-1px);
 }
 
 /* ----------------------------- */
@@ -37,6 +93,95 @@ main {
 
 .catalog-header {
     margin-bottom: 2rem;
+}
+
+/* ----------------------------- */
+/* ------ Page connexion ------- */
+/* ----------------------------- */
+
+.auth-page {
+    min-height: calc(100vh - 70px);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 2rem;
+}
+
+.auth-card {
+    width: 100%;
+    max-width: 420px;
+    padding: 2rem;
+    background-color: #ffffff;
+    border-radius: 16px;
+    box-shadow: 0 6px 22px rgba(0, 0, 0, 0.12);
+}
+
+.auth-card h1 {
+    margin-top: 0;
+    margin-bottom: 1.5rem;
+    text-align: center;
+    color: #222;
+}
+
+.auth-intro {
+    margin-bottom: 1.5rem;
+    text-align: center;
+    color: #666666;
+    font-size: 0.95rem;
+}
+
+.auth-error {
+    padding: 0.8rem 1rem;
+    margin-bottom: 1rem;
+    border-radius: 8px;
+    background-color: #ffe5e5;
+    color: #9b1c1c;
+    font-weight: bold;
+}
+
+.form-group {
+    margin-bottom: 1rem;
+}
+
+.form-group label {
+    display: block;
+    margin-bottom: 0.4rem;
+    font-weight: bold;
+    color: #333;
+}
+
+.form-group input {
+    width: 100%;
+    padding: 0.75rem;
+    border: 1px solid #cccccc;
+    border-radius: 8px;
+    font-size: 1rem;
+    box-sizing: border-box;
+}
+
+.form-group input:focus {
+    outline: none;
+    border-color: #4b0082;
+    box-shadow: 0 0 0 3px rgba(75, 0, 130, 0.15);
+}
+
+.auth-card button {
+    width: 100%;
+    margin-top: 0.5rem;
+    padding: 0.75rem 1rem;
+    border: none;
+    border-radius: 999px;
+    background-color: #1f1f25;
+    color: #ffffff;
+    font-size: 1rem;
+    font-weight: bold;
+    cursor: pointer;
+    transition: background-color 0.2s ease, transform 0.2s ease;
+}
+
+.auth-card button:hover {
+    background-color: #33333c;
+    transform: translateY(-1px);
 }
 
 /* ----------------------------- */
@@ -203,6 +348,51 @@ main {
     background-color: #eeeeee;
 }
 
+
+/* ----------------------------- */
+/* -------- Back-office -------- */
+/* ----------------------------- */
+
+.admin-page {
+    min-height: calc(100vh - 70px);
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    padding: 2rem;
+}
+
+.admin-card {
+    width: 100%;
+    max-width: 760px;
+    padding: 2rem;
+    background-color: #ffffff;
+    border-radius: 16px;
+    box-shadow: 0 6px 22px rgba(0, 0, 0, 0.12);
+}
+
+.admin-card h1 {
+    margin-top: 0;
+    color: #222222;
+}
+
+.admin-actions {
+    margin-top: 1.5rem;
+}
+
+.admin-actions a {
+    display: inline-block;
+    padding: 0.6rem 1rem;
+    border-radius: 999px;
+    background-color: #1f1f25;
+    color: #ffffff;
+    text-decoration: none;
+    font-weight: bold;
+}
+
+.admin-actions a:hover {
+    background-color: #33333c;
+}
+
 /* ----------------------------- */
 /* -------- Responsive --------- */
 /* ----------------------------- */
@@ -219,6 +409,21 @@ main {
     .game-card {
         width: 100%;
         max-width: 320px;
+    }
+
+    .main-nav {
+        flex-direction: column;
+        align-items: flex-start;
+        padding: 1rem;
+    }
+
+    .main-nav__left,
+    .main-nav__right {
+        flex-wrap: wrap;
+    }
+
+    .main-nav__user {
+        width: 100%;
     }
 }
 .price-table th:last-child,
