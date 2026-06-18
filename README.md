@@ -72,13 +72,13 @@ controllers/public/game.controller.php : contrôleur public du catalogue et de l
 
 controllers/public/auth.controller.php : contrôleur de connexion et déconnexion.
 
-controllers/public/commentaire.controller.php : contrôleur d’ajout de commentaire pour les utilisateurs connectés.
+controllers/public/commentaire.controller.php : contrôleur d'ajout, modification et suppression des commentaires des utilisateurs connectés.
 
 controllers/admin/admin.controller.php : contrôleur minimal du back-office, réservé aux administrateurs.
 
 views/public/game.view.php : vue du catalogue public.
 
-views/public/game-detail.view.php : vue de détail d'un jeu.
+views/public/game-detail.view.php : vue de détail d'un jeu, organisée en blocs : fiche principale, informations liées, prix et commentaires.
 
 views/public/login.view.php : vue du formulaire de connexion.
 
@@ -99,7 +99,8 @@ Fonctionnalités présentes :
 - session utilisateur ;
 - affichage dynamique du menu selon l'état connecté/admin ;
 - route back-office minimale réservée aux admins ;
-- ajout de commentaires réservé aux utilisateurs connectés ;
+- ajout, modification et suppression de son propre commentaire pour les utilisateurs connectés ;
+- messages flash affichés sous forme de popup avec disparition automatique ;
 - données de test SQL.
 
 Choix d'accès retenu :
@@ -121,7 +122,6 @@ Les fichiers `.log`, s'ils sont présents, servent uniquement à conserver des t
 ## Prochaines améliorations possibles
 
 - préparer le CRUD des principales tables ;
-- ajouter la modification ou suppression de ses propres commentaires ;
 - ajouter l'upload d'images ;
 - compléter le back-office ;
 - améliorer la gestion d'erreurs avec `try/catch` et `throw new Exception(...)`.

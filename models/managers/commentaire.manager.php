@@ -170,6 +170,61 @@ class CommentaireManager {
 
         return new Commentaire($donnees);
     }
+    /* --------------------------------------- */
+    /* ----------- Méthode update ------------ */
+    /* --------------------------------------- */
+
+    /*
+        Modifie le commentaire d'un utilisateur pour un jeu donné.
+
+        La table commente est identifiée par le couple id_user / id_game.
+        On utilise donc ces deux valeurs dans le WHERE pour cibler le bon commentaire.
+
+        Comme pour l'ajout, les valeurs passent par bindValue() afin d'éviter
+        toute concaténation directe dans la requête SQL.
+    */
+    public function update(Commentaire $commentaire){
+        $req = $this->bdd->prepare('
+            UPDATE commente
+            SET
+                note = :note,
+                commentaire = :commentaire
+            WHERE id_user = :idUser
+            AND id_game = :idGame
+        ');
+
+        $req->bindValue(':note', $commentaire->getNote(), PDO::PARAM_INT);
+        $req->bindValue(':commentaire', $commentaire->getCommentaire(), PDO::PARAM_STR);
+        $req->bindValue(':idUser', $commentaire->getIdUser(), PDO::PARAM_INT);
+        $req->bindValue(':idGame', $commentaire->getIdGame(), PDO::PARAM_INT);
+
+        $req->execute();
+    }
+
+    /* --------------------------------------- */
+    /* ----------- Méthode delete ------------ */
+    /* --------------------------------------- */
+
+    /*
+        Supprime le commentaire d'un utilisateur pour un jeu donné.
+
+        Pour cette première version, la suppression est pensée pour le commentaire
+        de l'utilisateur connecté. Le contrôleur vérifie donc les droits avant
+        d'appeler cette méthode.
+    */
+    public function delete($idUser, $idGame){
+        $req = $this->bdd->prepare('
+            DELETE FROM commente
+            WHERE id_user = :idUser
+            AND id_game = :idGame
+        ');
+
+        $req->bindValue(':idUser', $idUser, PDO::PARAM_INT);
+        $req->bindValue(':idGame', $idGame, PDO::PARAM_INT);
+
+        $req->execute();
+    }
+
 }
 
 ?>

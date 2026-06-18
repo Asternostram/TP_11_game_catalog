@@ -65,5 +65,6 @@
         }
     ?>
 
+    <script src="<?= BASE_URL ?>assets/script/flash.js"></script>
 </body>
 </html>

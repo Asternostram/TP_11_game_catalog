@@ -113,6 +113,17 @@ switch ($action) {
         $commentaires = $commentaireManager->findByGame($idGame);
         $usersById = $userManager->getAllById();
 
+        /*
+            Si un utilisateur est connecté, on récupère éventuellement son commentaire
+            pour ce jeu. La vue pourra ainsi afficher soit le formulaire d'ajout,
+            soit les actions de modification/suppression sur son commentaire existant.
+        */
+        $currentUserCommentaire = null;
+
+        if (isset($_SESSION['user'])) {
+            $currentUserCommentaire = $commentaireManager->findByUserAndGame($_SESSION['user']['idUser'], $idGame);
+        }
+
         require_once ROOT_PATH . '/views/public/game-detail.view.php';
         break;
 
