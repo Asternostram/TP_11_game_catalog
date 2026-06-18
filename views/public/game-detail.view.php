@@ -60,6 +60,66 @@
                     <p>Aucun thème renseigné.</p>
                 <?php } ?>
             </section>
+
+            <section class="game-detail__section">
+                <h2>Plateformes</h2>
+
+                <?php if (!empty($plateformes)) { ?>
+                    <ul class="tag-list">
+                        <?php foreach ($plateformes as $plateforme) { ?>
+                            <li><?= htmlspecialchars($plateforme->getLibPlateforme()) ?></li>
+                        <?php } ?>
+                    </ul>
+                <?php } else { ?>
+                    <p>Aucune plateforme renseignée.</p>
+                <?php } ?>
+            </section>
+
+            <section class="game-detail__section">
+                <h2>Prix par distributeur</h2>
+
+                <?php if (!empty($ventes)) { ?>
+                    <table class="price-table">
+                        <thead>
+                            <tr>
+                                <th>Distributeur</th>
+                                <th>Prix</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            <?php foreach ($ventes as $vente) { ?>
+                                <?php
+                                    /*
+                                        VenduPar contient l'id du distributeur et le prix.
+                                        Le nom du distributeur est récupéré grâce au tableau
+                                        $distributeursById préparé par le contrôleur.
+                                    */
+                                    $distributeurLabel = 'Distributeur inconnu';
+
+                                    if (isset($distributeursById[$vente->getIdDistributeur()])) {
+                                        $distributeur = $distributeursById[$vente->getIdDistributeur()];
+                                        $distributeurLabel = htmlspecialchars($distributeur->getLibDistrib());
+                                    }
+
+                                    /*
+                                        number_format() sert uniquement à formater le prix pour l'affichage.
+                                        La valeur reste numérique dans l'objet VenduPar.
+                                    */
+                                    $prixLabel = number_format($vente->getPrix(), 2, ',', ' ') . ' €';
+                                ?>
+
+                                <tr>
+                                    <td><?= $distributeurLabel ?></td>
+                                    <td><?= htmlspecialchars($prixLabel) ?></td>
+                                </tr>
+                            <?php } ?>
+                        </tbody>
+                    </table>
+                <?php } else { ?>
+                    <p>Aucun prix renseigné.</p>
+                <?php } ?>
+            </section>
         </div>
     </article>
 </main>

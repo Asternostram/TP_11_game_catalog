@@ -3,6 +3,9 @@
 require_once ROOT_PATH . '/models/managers/game.manager.php';
 require_once ROOT_PATH . '/models/managers/genre.manager.php';
 require_once ROOT_PATH . '/models/managers/theme.manager.php';
+require_once ROOT_PATH . '/models/managers/plateforme.manager.php';
+require_once ROOT_PATH . '/models/managers/distributeur.manager.php';
+require_once ROOT_PATH . '/models/managers/venduPar.manager.php';
 
 /*
     Contrôleur public des jeux.
@@ -15,6 +18,9 @@ require_once ROOT_PATH . '/models/managers/theme.manager.php';
 $gameManager = new GameManager($bdd);
 $genreManager = new GenreManager($bdd);
 $themeManager = new ThemeManager($bdd);
+$plateformeManager = new PlateformeManager($bdd);
+$distributeurManager = new DistributeurManager($bdd);
+$venduParManager = new VenduParManager($bdd);
 
 switch ($action) {
     case 'index':
@@ -65,6 +71,15 @@ switch ($action) {
         */
         $genres = $genreManager->findByGame($idGame);
         $themes = $themeManager->findByGame($idGame);
+        $plateformes = $plateformeManager->findByGame($idGame);
+
+        /*
+            La table vendu_par contient les prix d'un jeu selon ses distributeurs.
+            On récupère donc les lignes liées au jeu demandé, puis les distributeurs
+            dans un tableau indexé par id pour pouvoir retrouver leur nom facilement.
+        */
+        $ventes = $venduParManager->findByGame($idGame);
+        $distributeursById = $distributeurManager->getAllById();
 
         require_once ROOT_PATH . '/views/public/game-detail.view.php';
         break;

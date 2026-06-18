@@ -10,8 +10,8 @@
                 foreach ($catalogGames as $catalogGame) {
                     /*
                         Chaque $catalogGame est un objet GameCatalog préparé par le manager.
-                        La vue ne fait donc aucune requête SQL : elle prépare seulement
-                        quelques libellés d'affichage puis produit le HTML.
+                        La vue ne fait aucune requête SQL : elle récupère les données déjà préparées
+                        et se charge uniquement de produire l'affichage HTML.
 
                         htmlspecialchars() est utilisé avant l'affichage afin d'éviter
                         qu'une donnée issue de la base soit interprétée comme du code HTML.
@@ -22,6 +22,7 @@
                     $developpeurLabel = htmlspecialchars($catalogGame->getNomDeveloppeur());
                     $developpeurLabel .= ' (' . htmlspecialchars($catalogGame->getPaysDeveloppeur()) . ')';
         ?>
+
                     <article class="game-card">
                         <img
                             class="game-card__image"
@@ -36,10 +37,6 @@
                                 Sortie : <?= htmlspecialchars($catalogGame->getReleaseDate()) ?>
                             </p>
 
-                            <p>
-                                <?= htmlspecialchars($catalogGame->getDescription()) ?>
-                            </p>
-
                             <p class="game-card__meta">
                                 Éditeur : <?= $editeurLabel ?>
                             </p>
@@ -47,7 +44,11 @@
                             <p class="game-card__meta">
                                 Développeur : <?= $developpeurLabel ?>
                             </p>
-                            <a class="game-card__link" href="<?= BASE_URL ?>index.php?controller=game&action=show&id=<?= htmlspecialchars($catalogGame->getIdGame()) ?>">
+
+                            <a
+                                class="game-card__link"
+                                href="<?= BASE_URL ?>index.php?controller=game&action=show&id=<?= htmlspecialchars($catalogGame->getIdGame()) ?>"
+                            >
                                 Voir le détail
                             </a>
                         </div>
