@@ -64,13 +64,15 @@ config/config.php : définit `BASE_URL` et `ROOT_PATH`.
 
 config/connexion.php : crée l'objet PDO `$bdd`.
 
-models/classes/ : contient les classes métier du projet : `Game`, `Editeur`, `Developpeur`, `Nationalite`, `Genre`, `Theme`, `Plateforme`, `Distributeur`, `VenduPar` et `User`.
+models/classes/ : contient les classes métier du projet : `Game`, `Editeur`, `Developpeur`, `Nationalite`, `Genre`, `Theme`, `Plateforme`, `Distributeur`, `VenduPar`, `User` et `Commentaire`.
 
 models/managers/ : contient les managers chargés d'accéder à la base avec PDO.
 
 controllers/public/game.controller.php : contrôleur public du catalogue et de la page détail.
 
 controllers/public/auth.controller.php : contrôleur de connexion et déconnexion.
+
+controllers/public/commentaire.controller.php : contrôleur d’ajout de commentaire pour les utilisateurs connectés.
 
 controllers/admin/admin.controller.php : contrôleur minimal du back-office, réservé aux administrateurs.
 
@@ -91,18 +93,19 @@ Fonctionnalités présentes :
 - managers dédiés aux principales tables ;
 - catalogue public avec cards ;
 - prix minimum affiché sur les cards ;
-- page détail avec description complète, éditeur, développeur, genres, thèmes, plateformes et prix par distributeur ;
+- page détail avec description complète, éditeur, développeur, genres, thèmes, plateformes, prix par distributeur et commentaires ;
 - image par défaut pour les jeux ;
 - authentification avec `password_verify()` ;
 - session utilisateur ;
 - affichage dynamique du menu selon l'état connecté/admin ;
 - route back-office minimale réservée aux admins ;
+- ajout de commentaires réservé aux utilisateurs connectés ;
 - données de test SQL.
 
 Choix d'accès retenu :
 
 - visiteur non connecté : catalogue et fiches détaillées ;
-- utilisateur connecté : catalogue, fiches détaillées, futurs commentaires ;
+- utilisateur connecté : catalogue, fiches détaillées, consultation et ajout de commentaires ;
 - administrateur : droits utilisateur + accès au back-office.
 
 Des fichiers temporaires de test peuvent être présents pendant le développement. Ils servent au debug et ne représentent pas des pages finales de l'application.
@@ -118,7 +121,7 @@ Les fichiers `.log`, s'ils sont présents, servent uniquement à conserver des t
 ## Prochaines améliorations possibles
 
 - préparer le CRUD des principales tables ;
-- gérer les commentaires ;
+- ajouter la modification ou suppression de ses propres commentaires ;
 - ajouter l'upload d'images ;
 - compléter le back-office ;
 - améliorer la gestion d'erreurs avec `try/catch` et `throw new Exception(...)`.

@@ -49,11 +49,17 @@ switch ($action) {
     case 'show':
         /*
             L'id du jeu vient de l'URL via $_GET.
-            filter_var() vérifie que la valeur reçue correspond bien à un entier.
-            On refuse aussi les valeurs inférieures ou égales à 0, car un identifiant
-            de jeu doit être strictement positif.
+            On vérifie d'abord que le paramètre existe avec isset().
+            Ensuite, filter_var() vérifie que la valeur reçue correspond bien à un entier.
+            Enfin, on refuse les valeurs inférieures ou égales à 0.
         */
-        $idGame = filter_var($_GET['id'] ?? null, FILTER_VALIDATE_INT);
+        if (!isset($_GET['id'])) {
+            http_response_code(400);
+            echo "Erreur 400 : identifiant de jeu manquant.";
+            break;
+        }
+
+        $idGame = filter_var($_GET['id'], FILTER_VALIDATE_INT);
 
         if ($idGame === false || $idGame <= 0) {
             http_response_code(400);

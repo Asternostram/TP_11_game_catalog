@@ -131,6 +131,45 @@ class CommentaireManager {
 
         $req->execute();
     }
+
+    /* ---------------------------------------------------- */
+    /* ----------- Méthode findByUserAndGame -------------- */
+    /* ---------------------------------------------------- */
+
+    /*
+        Recherche le commentaire d'un utilisateur pour un jeu donné.
+
+        Cette méthode sert notamment à éviter qu'un même utilisateur ajoute
+        plusieurs commentaires sur le même jeu si la table commente utilise
+        le couple id_user / id_game comme clé unique.
+
+        Si aucun commentaire n'est trouvé, fetch() renvoie false et la méthode retourne null.
+    */
+    public function findByUserAndGame($idUser, $idGame){
+        $req = $this->bdd->prepare('
+            SELECT
+                id_user AS idUser,
+                id_game AS idGame,
+                note,
+                commentaire
+            FROM commente
+            WHERE id_user = :idUser
+            AND id_game = :idGame
+        ');
+
+        $req->bindValue(':idUser', $idUser, PDO::PARAM_INT);
+        $req->bindValue(':idGame', $idGame, PDO::PARAM_INT);
+
+        $req->execute();
+
+        $donnees = $req->fetch(PDO::FETCH_ASSOC);
+
+        if ($donnees === false) {
+            return null;
+        }
+
+        return new Commentaire($donnees);
+    }
 }
 
 ?>

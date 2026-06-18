@@ -26,12 +26,23 @@ switch ($action) {
         }
 
         /*
+            On vérifie que les champs attendus existent bien dans $_POST.
+            isset() ne valide pas leur contenu : il confirme seulement que le formulaire
+            a bien envoyé les données nécessaires.
+        */
+        if (!isset($_POST['mail']) || !isset($_POST['password'])) {
+            $error = "Adresse mail ou mot de passe invalide.";
+            require_once ROOT_PATH . '/views/public/login.view.php';
+            break;
+        }
+
+        /*
             On récupère les données envoyées par le formulaire.
             Le mail est nettoyé avec trim(), car les espaces en début/fin
             ne doivent pas empêcher une connexion valide.
         */
-        $mail = trim($_POST['mail'] ?? '');
-        $password = $_POST['password'] ?? '';
+        $mail = trim($_POST['mail']);
+        $password = $_POST['password'];
 
         /*
             FILTER_VALIDATE_EMAIL vérifie que le mail possède un format valide.
@@ -65,8 +76,6 @@ switch ($action) {
         /*
             Régénère l'identifiant de session après connexion.
             C'est une sécurité contre la fixation de session.
-            Cette ligne est une petite amélioration de sécurité : si vous voulez
-            rester strictement minimal par rapport au modèle, on peut la retirer.
         */
         session_regenerate_id(true);
 

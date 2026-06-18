@@ -26,13 +26,27 @@ switch ($action) {
         }
 
         /*
+            On vérifie que les champs attendus existent bien dans $_POST.
+            Cette étape évite de traiter un formulaire incomplet avant même la validation.
+        */
+        if (
+            !isset($_POST['idGame']) ||
+            !isset($_POST['note']) ||
+            !isset($_POST['commentaire'])
+        ) {
+            http_response_code(400);
+            echo "Erreur 400 : formulaire de commentaire incomplet.";
+            break;
+        }
+
+        /*
             Les données viennent du formulaire.
             On vérifie l'id du jeu et la note avec filter_var().
             Le texte du commentaire est nettoyé avec trim() pour éviter les messages vides.
         */
-        $idGame = filter_var($_POST['idGame'] ?? null, FILTER_VALIDATE_INT);
-        $note = filter_var($_POST['note'] ?? null, FILTER_VALIDATE_INT);
-        $commentaireText = trim($_POST['commentaire'] ?? '');
+        $idGame = filter_var($_POST['idGame'], FILTER_VALIDATE_INT);
+        $note = filter_var($_POST['note'], FILTER_VALIDATE_INT);
+        $commentaireText = trim($_POST['commentaire']);
 
         if ($idGame === false || $idGame <= 0) {
             http_response_code(400);
@@ -49,6 +63,14 @@ switch ($action) {
         if (empty($commentaireText)) {
             http_response_code(400);
             echo "Erreur 400 : le commentaire ne peut pas être vide.";
+            break;
+        }
+
+        $existingCommentaire = $commentaireManager->findByUserAndGame($_SESSION['user']['idUser'], $idGame);
+
+        if ($existingCommentaire !== null) {
+            http_response_code(400);
+            echo "Erreur 400 : vous avez déjà commenté ce jeu.";
             break;
         }
 
