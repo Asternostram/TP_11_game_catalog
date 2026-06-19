@@ -27,6 +27,9 @@ http://localhost/TP_11_game_catalog/index.php?controller=game&action=list
 Page de connexion :
 http://localhost/TP_11_game_catalog/index.php?controller=auth&action=login
 
+Page d’inscription :
+http://localhost/TP_11_game_catalog/index.php?controller=auth&action=register
+
 Back-office :
 http://localhost/TP_11_game_catalog/index.php?controller=admin&action=index
 
@@ -70,7 +73,7 @@ models/managers/ : contient les managers chargés d'accéder à la base avec PDO
 
 controllers/public/game.controller.php : contrôleur public du catalogue et de la page détail.
 
-controllers/public/auth.controller.php : contrôleur de connexion et déconnexion.
+controllers/public/auth.controller.php : contrôleur de connexion, inscription et déconnexion.
 
 controllers/public/commentaire.controller.php : contrôleur d'ajout, modification et suppression des commentaires des utilisateurs connectés.
 
@@ -82,7 +85,9 @@ views/public/game-detail.view.php : vue de détail d'un jeu, organisée en blocs
 
 views/public/login.view.php : vue du formulaire de connexion.
 
-views/admin/ : contient les vues de lecture du back-office.
+views/public/register.view.php : vue du formulaire d’inscription publique.
+
+views/admin/ : contient les vues de lecture du back-office et les formulaires métier préparés pour le CRUD.
 
 ## État actuel
 
@@ -96,6 +101,7 @@ Fonctionnalités présentes :
 - page détail avec description complète, éditeur, développeur, genres, thèmes, plateformes, prix par distributeur et commentaires ;
 - image par défaut pour les jeux ;
 - authentification avec `password_verify()` ;
+- inscription publique avec `password_hash()` ;
 - session utilisateur ;
 - affichage dynamique du menu selon l'état connecté/admin ;
 - ajout, modification et suppression de son propre commentaire pour les utilisateurs connectés ;
@@ -132,8 +138,9 @@ Les fichiers `.log`, s'ils sont présents, servent uniquement à conserver des t
 
 ## Prochaines améliorations possibles
 
-- créer les formulaires CRUD du back-office ;
-- gérer automatiquement les tables d'association depuis les formulaires de jeu ;
+- implémenter les traitements CRUD du back-office ;
+- brancher les formulaires métier sur les méthodes d’ajout, modification et suppression ;
+- gérer automatiquement les tables d’association depuis les formulaires de jeu ;
 - ajouter l'upload d'images ;
 - améliorer la gestion d'erreurs avec `try/catch` et `throw new Exception(...)`.
 
