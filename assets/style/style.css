@@ -111,6 +111,171 @@ main {
 }
 
 /* ----------------------------- */
+/* -------- Page accueil ------- */
+/* ----------------------------- */
+
+.home-page {
+    padding: 2rem;
+}
+
+.home-hero {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(280px, 1fr);
+    gap: 2rem;
+    align-items: stretch;
+    margin-bottom: 2.5rem;
+}
+
+.home-hero__content,
+.home-hero__panel,
+.home-card,
+.home-cta {
+    background-color: #ffffff;
+    border-radius: 18px;
+    box-shadow: 0 6px 22px rgba(0, 0, 0, 0.10);
+}
+
+.home-hero__content {
+    padding: 3rem;
+}
+
+.home-eyebrow {
+    margin: 0 0 0.8rem;
+    color: #4b0082;
+    font-weight: bold;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    font-size: 0.8rem;
+}
+
+.home-hero h1 {
+    max-width: 720px;
+    margin: 0 0 1rem;
+    font-size: 2.8rem;
+    line-height: 1.1;
+    color: #1f1f25;
+}
+
+.home-hero__text {
+    max-width: 760px;
+    margin-bottom: 1.8rem;
+    color: #555555;
+    font-size: 1.05rem;
+    line-height: 1.6;
+}
+
+.home-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.8rem;
+}
+
+.home-button {
+    display: inline-block;
+    padding: 0.75rem 1.1rem;
+    border-radius: 999px;
+    background-color: #1f1f25;
+    color: #ffffff;
+    text-decoration: none;
+    font-weight: bold;
+    transition: background-color 0.2s ease, transform 0.2s ease;
+}
+
+.home-button:hover {
+    background-color: #33333c;
+    transform: translateY(-1px);
+}
+
+.home-button--secondary {
+    background-color: #eeeeee;
+    color: #1f1f25;
+}
+
+.home-button--secondary:hover {
+    background-color: #dddddd;
+}
+
+.home-button--admin {
+    background-color: #4b0082;
+}
+
+.home-button--admin:hover {
+    background-color: #5f11a4;
+}
+
+.home-hero__panel {
+    padding: 2rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+
+.home-hero__panel h2 {
+    margin-top: 0;
+    margin-bottom: 1rem;
+}
+
+.home-hero__panel ul {
+    padding-left: 1.2rem;
+    margin: 0;
+    color: #555555;
+    line-height: 1.8;
+}
+
+.home-section {
+    margin-bottom: 2.5rem;
+}
+
+.home-section__header {
+    margin-bottom: 1.2rem;
+}
+
+.home-section__header h2 {
+    margin-bottom: 0.4rem;
+}
+
+.home-section__header p {
+    color: #666666;
+}
+
+.home-card-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 1rem;
+}
+
+.home-card {
+    padding: 1.5rem;
+}
+
+.home-card h3 {
+    margin-top: 0;
+    margin-bottom: 0.7rem;
+    color: #1f1f25;
+}
+
+.home-card p {
+    margin: 0;
+    color: #555555;
+    line-height: 1.5;
+}
+
+.home-cta {
+    padding: 2rem;
+    text-align: center;
+}
+
+.home-cta h2 {
+    margin-top: 0;
+    margin-bottom: 0.5rem;
+}
+
+.home-cta p {
+    margin-bottom: 1.3rem;
+    color: #666666;
+}
+
+/* ----------------------------- */
 /* -- Connexion et inscription - */
 /* ----------------------------- */
 
