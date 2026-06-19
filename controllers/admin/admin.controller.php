@@ -379,6 +379,108 @@ switch ($action) {
         $games = $gameManager->getAll();
         require_once ROOT_PATH . '/views/admin/commentaire-form.view.php';
         break;
+    case 'storeGenre':
+        /*
+            L'ajout d'un genre doit venir d'un formulaire envoyé en POST.
+        */
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+            http_response_code(405);
+            echo "Erreur 405 : méthode non autorisée.";
+            break;
+        }
+
+        if (!isset($_POST['libGenre'])) {
+            http_response_code(400);
+            echo "Erreur 400 : formulaire incomplet.";
+            break;
+        }
+
+        $libGenre = trim($_POST['libGenre']);
+
+        if (empty($libGenre)) {
+            http_response_code(400);
+            echo "Erreur 400 : le libellé du genre est obligatoire.";
+            break;
+        }
+
+        $genre = new Genre([
+            'libGenre' => $libGenre
+        ]);
+
+        $genreManager->add($genre);
+
+        header('Location: ' . BASE_URL . 'index.php?controller=admin&action=genres');
+        exit;
+    case 'updateGenre':
+        /*
+            Modifie un genre existant.
+        */
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+            http_response_code(405);
+            echo "Erreur 405 : méthode non autorisée.";
+            break;
+        }
+
+        if (!isset($_POST['idGenre']) || !isset($_POST['libGenre'])) {
+            http_response_code(400);
+            echo "Erreur 400 : formulaire incomplet.";
+            break;
+        }
+
+        $idGenre = filter_var($_POST['idGenre'], FILTER_VALIDATE_INT);
+        $libGenre = trim($_POST['libGenre']);
+
+        if ($idGenre === false || $idGenre <= 0) {
+            http_response_code(400);
+            echo "Erreur 400 : identifiant de genre invalide.";
+            break;
+        }
+
+        if (empty($libGenre)) {
+            http_response_code(400);
+            echo "Erreur 400 : le libellé du genre est obligatoire.";
+            break;
+        }
+
+        $genre = new Genre([
+            'idGenre' => $idGenre,
+            'libGenre' => $libGenre
+        ]);
+
+        $genreManager->update($genre);
+
+        header('Location: ' . BASE_URL . 'index.php?controller=admin&action=genres');
+        exit;
+
+    case 'deleteGenre':
+        /*
+            La suppression doit venir d'un formulaire POST.
+            On évite ainsi qu'un simple lien ou une URL déclenche une suppression.
+        */
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+            http_response_code(405);
+            echo "Erreur 405 : méthode non autorisée.";
+            break;
+        }
+
+        if (!isset($_POST['idGenre'])) {
+            http_response_code(400);
+            echo "Erreur 400 : identifiant de genre manquant.";
+            break;
+        }
+
+        $idGenre = filter_var($_POST['idGenre'], FILTER_VALIDATE_INT);
+
+        if ($idGenre === false || $idGenre <= 0) {
+            http_response_code(400);
+            echo "Erreur 400 : identifiant de genre invalide.";
+            break;
+        }
+
+        $genreManager->delete($idGenre);
+
+        header('Location: ' . BASE_URL . 'index.php?controller=admin&action=genres');
+        exit;
 
     default:
         http_response_code(404);

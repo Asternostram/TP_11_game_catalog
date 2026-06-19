@@ -34,8 +34,28 @@
                             <td><?= htmlspecialchars($genre->getIdGenre()) ?></td>
                             <td><?= htmlspecialchars($genre->getLibGenre()) ?></td>
                             <td class="admin-table__actions">
-                                <a class="admin-link admin-link--edit" href="<?= BASE_URL ?>index.php?controller=admin&action=editGenre&id=<?= htmlspecialchars($genre->getIdGenre()) ?>">Modifier</a>
-                                <a class="admin-link admin-link--delete" href="<?= BASE_URL ?>index.php?controller=admin&action=deleteGenre&id=<?= htmlspecialchars($genre->getIdGenre()) ?>">Supprimer</a>
+                                <a
+                                    class="admin-link admin-link--edit"
+                                    href="<?= BASE_URL ?>index.php?controller=admin&action=editGenre&id=<?= htmlspecialchars($genre->getIdGenre()) ?>"
+                                >
+                                    Modifier
+                                </a>
+
+                                <form
+                                    class="admin-inline-form"
+                                    method="POST"
+                                    action="<?= BASE_URL ?>index.php?controller=admin&action=deleteGenre"
+                                >
+                                    <input
+                                        type="hidden"
+                                        name="idGenre"
+                                        value="<?= htmlspecialchars($genre->getIdGenre()) ?>"
+                                    >
+
+                                    <button class="admin-link admin-link--delete" type="submit">
+                                        Supprimer
+                                    </button>
+                                </form>
                             </td>
                         </tr>
                     <?php } ?>

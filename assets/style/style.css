@@ -1227,3 +1227,20 @@ main {
         justify-self: start;
     }
 }
+
+
+/* ----------------------------- */
+/* ---- Formulaires inline ----- */
+/* ----------------------------- */
+
+.admin-inline-form {
+    display: inline;
+}
+
+.admin-inline-form button {
+    border: none;
+    background: none;
+    padding: 0;
+    font: inherit;
+    cursor: pointer;
+}
