@@ -17,7 +17,7 @@
         </div>
     </section>
 
-    <form class="admin-form" method="POST" action="<?= BASE_URL ?>index.php?controller=admin&action=<?= $formAction ?>">
+    <form class="admin-form" method="POST" action="<?= BASE_URL ?>index.php?controller=admin&action=<?= $formAction ?>" enctype="multipart/form-data">
         <?php if ($isEdit) { ?>
             <input type="hidden" name="idGame" value="<?= htmlspecialchars($game->getIdGame()) ?>">
         <?php } ?>
@@ -68,8 +68,17 @@
                 </div>
 
                 <div class="form-group admin-field--full">
-                    <label for="imagePath">Chemin de l'image</label>
-                    <input type="text" id="imagePath" name="imagePath" value="<?= $isEdit ? htmlspecialchars($game->getImagePath()) : 'assets/img/games/default-cover.png' ?>" required>
+                    <label for="imageFile"><?= $isEdit ? 'Nouvelle image' : 'Image du jeu' ?></label>
+
+                    <?php if ($isEdit && !empty($game->getImagePath())) { ?>
+                        <div class="admin-current-image">
+                            <img class="admin-current-image__preview" src="<?= BASE_URL . htmlspecialchars($game->getImagePath()) ?>" alt="Image actuelle de <?= htmlspecialchars($game->getTitre()) ?>">
+                            <span>Image actuelle</span>
+                        </div>
+                    <?php } ?>
+
+                    <input type="file" id="imageFile" name="imageFile" accept="image/jpeg,image/png,image/webp">
+                    <small>Formats acceptés : JPG, PNG ou WEBP, 5 Mo maximum.</small>
                 </div>
             </div>
         </section>

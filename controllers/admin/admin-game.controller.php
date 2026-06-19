@@ -35,17 +35,23 @@ switch ($action) {
         $titre = adminCleanTextFromPost('titre');
         $description = adminCleanTextFromPost('description');
         $releaseDate = adminCleanTextFromPost('releaseDate');
-        $imagePath = adminCleanTextFromPost('imagePath');
         $idEditeur = adminGetIntFromPost('idEditeur');
         $idDeveloppeur = adminGetIntFromPost('idDeveloppeur');
 
-        if (empty($titre) || empty($description) || empty($releaseDate) || empty($imagePath)) {
-            adminSetFlash('error', "Titre, description, date et image sont obligatoires.");
+        if (empty($titre) || empty($description) || empty($releaseDate)) {
+            adminSetFlash('error', "Titre, description et date sont obligatoires.");
             adminRedirect('createGame');
         }
 
         if (!adminIsValidDate($releaseDate) || $idEditeur === false || $idEditeur <= 0 || $idDeveloppeur === false || $idDeveloppeur <= 0) {
             adminSetFlash('error', "Les données principales du jeu sont invalides.");
+            adminRedirect('createGame');
+        }
+
+        $imagePath = adminUploadGameImage('imageFile', adminDefaultGameImagePath());
+
+        if ($imagePath === false) {
+            adminSetFlash('error', "L'image envoyée est invalide ou trop lourde.");
             adminRedirect('createGame');
         }
 
@@ -79,6 +85,7 @@ switch ($action) {
                 $bdd->rollBack();
             }
 
+            adminDeleteGameImageFile($imagePath);
             adminSetFlash('error', "Impossible d'ajouter le jeu. Vérifiez les données saisies.");
         }
 
@@ -132,11 +139,10 @@ switch ($action) {
         $titre = adminCleanTextFromPost('titre');
         $description = adminCleanTextFromPost('description');
         $releaseDate = adminCleanTextFromPost('releaseDate');
-        $imagePath = adminCleanTextFromPost('imagePath');
         $idEditeur = adminGetIntFromPost('idEditeur');
         $idDeveloppeur = adminGetIntFromPost('idDeveloppeur');
 
-        if ($idGame === false || $idGame <= 0 || empty($titre) || empty($description) || empty($releaseDate) || empty($imagePath)) {
+        if ($idGame === false || $idGame <= 0 || empty($titre) || empty($description) || empty($releaseDate)) {
             adminSetFlash('error', "Le formulaire de jeu est incomplet.");
             adminRedirect('games');
         }
@@ -145,6 +151,22 @@ switch ($action) {
             adminSetFlash('error', "Les données principales du jeu sont invalides.");
             adminRedirect('editGame&id=' . $idGame);
         }
+
+        $currentGame = $gameManager->getById($idGame);
+
+        if ($currentGame === null) {
+            adminSetFlash('error', "Jeu introuvable.");
+            adminRedirect('games');
+        }
+
+        $imagePath = adminUploadGameImage('imageFile', $currentGame->getImagePath());
+
+        if ($imagePath === false) {
+            adminSetFlash('error', "L'image envoyée est invalide ou trop lourde.");
+            adminRedirect('editGame&id=' . $idGame);
+        }
+
+        $imageWasChanged = ($imagePath !== $currentGame->getImagePath());
 
         $game = new Game([
             'idGame' => $idGame,
@@ -171,10 +193,19 @@ switch ($action) {
             $venduParManager->syncGamePrices($idGame, adminReadPricesByDistributeur());
 
             $bdd->commit();
+
+            if ($imageWasChanged) {
+                adminDeleteGameImageFile($currentGame->getImagePath());
+            }
+
             adminSetFlash('success', "Le jeu a bien été modifié.");
         } catch (Exception $e) {
             if ($bdd->inTransaction()) {
                 $bdd->rollBack();
+            }
+
+            if ($imageWasChanged) {
+                adminDeleteGameImageFile($imagePath);
             }
 
             adminSetFlash('error', "Impossible de modifier le jeu. Vérifiez les données saisies.");
@@ -191,8 +222,21 @@ switch ($action) {
             adminRedirect('games');
         }
 
-        $gameManager->delete($idGame);
-        adminSetFlash('success', "Le jeu a bien été supprimé.");
+        $game = $gameManager->getById($idGame);
+
+        if ($game === null) {
+            adminSetFlash('error', "Jeu introuvable.");
+            adminRedirect('games');
+        }
+
+        try {
+            $gameManager->delete($idGame);
+            adminDeleteGameImageFile($game->getImagePath());
+            adminSetFlash('success', "Le jeu a bien été supprimé.");
+        } catch (Exception $e) {
+            adminSetFlash('error', "Impossible de supprimer ce jeu.");
+        }
+
         adminRedirect('games');
 
 }

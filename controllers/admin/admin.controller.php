@@ -165,6 +165,112 @@ function adminIsValidDate($date){
     return $dateObject !== false && $dateObject->format('Y-m-d') === $date;
 }
 
+function adminDefaultGameImagePath(){
+    return 'assets/img/games/default-cover.png';
+}
+
+/*
+    Traite l'image envoyée depuis le formulaire de jeu.
+
+    PHP stocke le fichier reçu dans $_FILES. On vérifie d'abord qu'un fichier
+    a réellement été envoyé, puis on contrôle son format avant de le déplacer
+    dans le dossier prévu avec move_uploaded_file().
+*/
+function adminUploadGameImage($fieldName, $currentPath = null){
+    if ($currentPath === null || empty($currentPath)) {
+        $currentPath = adminDefaultGameImagePath();
+    }
+
+    if (!isset($_FILES[$fieldName])) {
+        return $currentPath;
+    }
+
+    if (!isset($_FILES[$fieldName]['error']) || is_array($_FILES[$fieldName]['error'])) {
+        return false;
+    }
+
+    if ($_FILES[$fieldName]['error'] === UPLOAD_ERR_NO_FILE) {
+        return $currentPath;
+    }
+
+    if ($_FILES[$fieldName]['error'] !== UPLOAD_ERR_OK) {
+        return false;
+    }
+
+    if (!isset($_FILES[$fieldName]['tmp_name']) || !isset($_FILES[$fieldName]['size'])) {
+        return false;
+    }
+
+    if ($_FILES[$fieldName]['size'] > 5 * 1024 * 1024) {
+        return false;
+    }
+
+    $tmpName = $_FILES[$fieldName]['tmp_name'];
+
+    if (!is_uploaded_file($tmpName)) {
+        return false;
+    }
+
+    $imageInfo = getimagesize($tmpName);
+
+    if ($imageInfo === false || !isset($imageInfo['mime'])) {
+        return false;
+    }
+
+    $allowedTypes = [
+        'image/jpeg' => 'jpg',
+        'image/png' => 'png',
+        'image/webp' => 'webp'
+    ];
+
+    if (!isset($allowedTypes[$imageInfo['mime']])) {
+        return false;
+    }
+
+    $uploadDirectory = ROOT_PATH . '/assets/img/games/';
+
+    if (!is_dir($uploadDirectory) && !mkdir($uploadDirectory, 0755, true)) {
+        return false;
+    }
+
+    $extension = $allowedTypes[$imageInfo['mime']];
+    $fileName = 'game_' . date('YmdHis') . '_' . uniqid() . '.' . $extension;
+    $relativePath = 'assets/img/games/' . $fileName;
+
+    if (!move_uploaded_file($tmpName, $uploadDirectory . $fileName)) {
+        return false;
+    }
+
+    return $relativePath;
+}
+
+/*
+    Supprime une ancienne image de jeu quand elle n'est plus utilisée.
+    L'image par défaut est partagée par plusieurs fiches : elle n'est jamais supprimée.
+*/
+function adminDeleteGameImageFile($imagePath){
+    if (empty($imagePath) || $imagePath === adminDefaultGameImagePath()) {
+        return;
+    }
+
+    $imageDirectory = realpath(ROOT_PATH . '/assets/img/games');
+    $imageFile = realpath(ROOT_PATH . '/' . $imagePath);
+
+    if ($imageDirectory === false || $imageFile === false) {
+        return;
+    }
+
+    $imageDirectory = rtrim($imageDirectory, DIRECTORY_SEPARATOR) . DIRECTORY_SEPARATOR;
+
+    if (strpos($imageFile, $imageDirectory) !== 0) {
+        return;
+    }
+
+    if (is_file($imageFile) && is_writable($imageFile)) {
+        unlink($imageFile);
+    }
+}
+
 /*
     Transforme une liste d'objets en liste d'identifiants.
 

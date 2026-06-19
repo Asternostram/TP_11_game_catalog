@@ -67,6 +67,7 @@
     ?>
 
     <script src="<?= BASE_URL ?>assets/script/flash.js"></script>
+    <script src="<?= BASE_URL ?>assets/script/delete-confirm.js"></script>
     <script src="<?= BASE_URL ?>assets/script/admin-relations.js"></script>
 </body>
 </html>

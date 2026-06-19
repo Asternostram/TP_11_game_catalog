@@ -700,6 +700,85 @@ main {
 }
 
 /* ----------------------------- */
+/* --- Confirmation suppression - */
+/* ----------------------------- */
+
+.delete-confirm {
+    position: fixed;
+    inset: 0;
+    z-index: 1100;
+    display: none;
+    justify-content: center;
+    align-items: center;
+    padding: 1rem;
+    background-color: rgba(0, 0, 0, 0.45);
+}
+
+.delete-confirm--visible {
+    display: flex;
+}
+
+.delete-confirm__box {
+    width: 100%;
+    max-width: 420px;
+    padding: 1.3rem;
+    border-radius: 14px;
+    background-color: #ffffff;
+    box-shadow: 0 8px 28px rgba(0, 0, 0, 0.22);
+    animation: flash-pop 0.2s ease;
+}
+
+.delete-confirm__title {
+    margin: 0 0 0.6rem;
+    font-size: 1.25rem;
+}
+
+.delete-confirm__text {
+    margin: 0;
+    color: #555555;
+    line-height: 1.5;
+}
+
+.delete-confirm__actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 0.8rem;
+    margin-top: 1.2rem;
+}
+
+.delete-confirm__button {
+    padding: 0.65rem 0.9rem;
+    border: none;
+    border-radius: 999px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: background-color 0.2s ease, transform 0.2s ease;
+}
+
+.delete-confirm__button:hover {
+    transform: translateY(-1px);
+}
+
+.delete-confirm__button--cancel {
+    background-color: #eeeeee;
+    color: #1f1f25;
+}
+
+.delete-confirm__button--cancel:hover {
+    background-color: #dddddd;
+}
+
+.delete-confirm__button--delete {
+    background-color: #9b1c1c;
+    color: #ffffff;
+}
+
+.delete-confirm__button--delete:hover {
+    background-color: #7f1717;
+}
+
+/* ----------------------------- */
 /* ----- Back-office : base ---- */
 /* ----------------------------- */
 
@@ -945,6 +1024,30 @@ main {
     outline: none;
     border-color: #4b0082;
     box-shadow: 0 0 0 3px rgba(75, 0, 130, 0.15);
+}
+
+.form-group small {
+    display: block;
+    margin-top: 0.35rem;
+    color: #666666;
+    font-size: 0.85rem;
+}
+
+.admin-current-image {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 0.8rem;
+    color: #666666;
+    font-weight: bold;
+}
+
+.admin-current-image__preview {
+    width: 72px;
+    height: 96px;
+    border-radius: 8px;
+    object-fit: cover;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.16);
 }
 
 .admin-form-actions {
