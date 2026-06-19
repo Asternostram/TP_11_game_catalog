@@ -63,6 +63,29 @@ class GameManager {
         return $games;
     }
 
+
+    /* ------------------------------------------ */
+    /* ----------- Méthode getAllById ----------- */
+    /* ------------------------------------------ */
+
+    /*
+        Récupère tous les jeux dans un tableau indexé par idGame.
+
+        Cette structure permet de retrouver rapidement un jeu à partir de son
+        identifiant, notamment pour afficher le titre d'un jeu lié à un commentaire.
+    */
+    public function getAllById(){
+        $gamesById = [];
+
+        $games = $this->getAll();
+
+        foreach ($games as $game) {
+            $gamesById[$game->getIdGame()] = $game;
+        }
+
+        return $gamesById;
+    }
+
     /* ------------------------------------------ */
     /* ------------ Méthode getById ------------- */
     /* ------------------------------------------ */

@@ -1,0 +1,168 @@
+/*
+    Gestion de l'interface des relations dans le formulaire de jeu.
+
+    La vue affiche des listes déroulantes et des bulles sélectionnées.
+    JavaScript ne remplace pas les validations côté serveur : il améliore seulement
+    la manipulation de l'interface et crée les champs cachés attendus par le futur traitement PHP.
+*/
+
+document.addEventListener('DOMContentLoaded', function () {
+    initRelationBuilders();
+    initPriceBuilder();
+});
+
+function initRelationBuilders() {
+    const builders = document.querySelectorAll('[data-relation-builder]');
+
+    builders.forEach(function (builder) {
+        const select = builder.querySelector('[data-relation-select]');
+        const addButton = builder.querySelector('[data-relation-add]');
+        const list = builder.querySelector('[data-relation-list]');
+        const hiddenName = builder.dataset.hiddenName;
+
+        if (select === null || addButton === null || list === null || hiddenName === undefined) {
+            return;
+        }
+
+        refreshDisabledOptions(select, list, 'data-relation-pill-value');
+
+        addButton.addEventListener('click', function () {
+            const value = select.value;
+            const selectedOption = select.options[select.selectedIndex];
+
+            if (value === '' || selectedOption === undefined || hasSelectedValue(list, value, 'data-relation-pill-value')) {
+                return;
+            }
+
+            const pill = document.createElement('span');
+            pill.className = 'admin-pill';
+            pill.setAttribute('data-relation-pill-value', value);
+            pill.append(document.createTextNode(selectedOption.textContent.trim()));
+
+            const hiddenInput = document.createElement('input');
+            hiddenInput.type = 'hidden';
+            hiddenInput.name = hiddenName;
+            hiddenInput.value = value;
+
+            const removeButton = document.createElement('button');
+            removeButton.className = 'admin-pill__remove';
+            removeButton.type = 'button';
+            removeButton.setAttribute('data-relation-remove', '');
+            removeButton.textContent = '×';
+
+            pill.append(hiddenInput, removeButton);
+            list.appendChild(pill);
+
+            select.value = '';
+            refreshDisabledOptions(select, list, 'data-relation-pill-value');
+        });
+
+        list.addEventListener('click', function (event) {
+            if (!event.target.matches('[data-relation-remove]')) {
+                return;
+            }
+
+            event.target.closest('.admin-pill').remove();
+            refreshDisabledOptions(select, list, 'data-relation-pill-value');
+        });
+    });
+}
+
+function initPriceBuilder() {
+    const builder = document.querySelector('[data-price-builder]');
+
+    if (builder === null) {
+        return;
+    }
+
+    const select = builder.querySelector('[data-price-select]');
+    const priceInput = builder.querySelector('[data-price-input]');
+    const addButton = builder.querySelector('[data-price-add]');
+    const list = builder.querySelector('[data-price-list]');
+
+    if (select === null || priceInput === null || addButton === null || list === null) {
+        return;
+    }
+
+    refreshDisabledOptions(select, list, 'data-price-row-value');
+
+    addButton.addEventListener('click', function () {
+        const distributorId = select.value;
+        const selectedOption = select.options[select.selectedIndex];
+        const price = priceInput.value.trim();
+
+        if (
+            distributorId === '' ||
+            selectedOption === undefined ||
+            price === '' ||
+            hasSelectedValue(list, distributorId, 'data-price-row-value')
+        ) {
+            return;
+        }
+
+        const row = document.createElement('div');
+        row.className = 'admin-price-pill';
+        row.setAttribute('data-price-row-value', distributorId);
+
+        const hiddenDistributorInput = document.createElement('input');
+        hiddenDistributorInput.type = 'hidden';
+        hiddenDistributorInput.name = 'distributeurs[]';
+        hiddenDistributorInput.value = distributorId;
+
+        const label = document.createElement('span');
+        label.className = 'admin-price-pill__label';
+        label.textContent = selectedOption.textContent.trim();
+
+        const priceField = document.createElement('input');
+        priceField.className = 'admin-price-pill__input';
+        priceField.type = 'number';
+        priceField.step = '0.01';
+        priceField.min = '0';
+        priceField.name = 'prix[' + distributorId + ']';
+        priceField.value = price;
+        priceField.required = true;
+
+        const removeButton = document.createElement('button');
+        removeButton.className = 'admin-pill__remove';
+        removeButton.type = 'button';
+        removeButton.setAttribute('data-price-remove', '');
+        removeButton.textContent = '×';
+
+        row.append(hiddenDistributorInput, label, priceField, removeButton);
+        list.appendChild(row);
+
+        select.value = '';
+        priceInput.value = '';
+        refreshDisabledOptions(select, list, 'data-price-row-value');
+    });
+
+    list.addEventListener('click', function (event) {
+        if (!event.target.matches('[data-price-remove]')) {
+            return;
+        }
+
+        event.target.closest('.admin-price-pill').remove();
+        refreshDisabledOptions(select, list, 'data-price-row-value');
+    });
+}
+
+function hasSelectedValue(list, value, attributeName) {
+    return Array.from(list.children).some(function (item) {
+        return item.getAttribute(attributeName) === value;
+    });
+}
+
+function refreshDisabledOptions(select, list, attributeName) {
+    const selectedValues = Array.from(list.children).map(function (item) {
+        return item.getAttribute(attributeName);
+    });
+
+    Array.from(select.options).forEach(function (option) {
+        if (option.value === '') {
+            option.disabled = false;
+            return;
+        }
+
+        option.disabled = selectedValues.includes(option.value);
+    });
+}

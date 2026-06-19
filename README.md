@@ -74,7 +74,7 @@ controllers/public/auth.controller.php : contrôleur de connexion et déconnexio
 
 controllers/public/commentaire.controller.php : contrôleur d'ajout, modification et suppression des commentaires des utilisateurs connectés.
 
-controllers/admin/admin.controller.php : contrôleur minimal du back-office, réservé aux administrateurs.
+controllers/admin/admin.controller.php : contrôleur du back-office, réservé aux administrateurs.
 
 views/public/game.view.php : vue du catalogue public.
 
@@ -82,7 +82,7 @@ views/public/game-detail.view.php : vue de détail d'un jeu, organisée en blocs
 
 views/public/login.view.php : vue du formulaire de connexion.
 
-views/admin/dashboard.view.php : vue simplifiée du back-office.
+views/admin/ : contient les vues de lecture du back-office.
 
 ## État actuel
 
@@ -98,15 +98,26 @@ Fonctionnalités présentes :
 - authentification avec `password_verify()` ;
 - session utilisateur ;
 - affichage dynamique du menu selon l'état connecté/admin ;
-- route back-office minimale réservée aux admins ;
 - ajout, modification et suppression de son propre commentaire pour les utilisateurs connectés ;
 - messages flash affichés sous forme de popup avec disparition automatique ;
+- back-office protégé réservé aux admins ;
+- back-office en lecture pour les jeux, genres, thèmes, plateformes, éditeurs, développeurs, distributeurs, nationalités, utilisateurs et commentaires ;
 - données de test SQL.
+
+Choix retenus pour le back-office :
+
+- les tables d'association ne sont pas exposées comme pages administrables ;
+- les relations restent pourtant administrables depuis les formulaires métier ;
+- un jeu devra être relié à ses genres, thèmes, plateformes et prix depuis le formulaire de jeu ;
+- un éditeur ou un développeur devra être relié à son pays depuis son propre formulaire ;
+- les clés étrangères ne sont pas affichées brutalement dans les tableaux ;
+- les écrans affichent des libellés lisibles : nom d'éditeur, nom de développeur, pays, auteur, titre du jeu, etc. ;
+- les futures opérations CRUD devront gérer automatiquement les tables d'association en arrière-plan.
 
 Choix d'accès retenu :
 
 - visiteur non connecté : catalogue et fiches détaillées ;
-- utilisateur connecté : catalogue, fiches détaillées, consultation et ajout de commentaires ;
+- utilisateur connecté : catalogue, fiches détaillées, consultation et ajout/modification/suppression de son propre commentaire ;
 - administrateur : droits utilisateur + accès au back-office.
 
 Des fichiers temporaires de test peuvent être présents pendant le développement. Ils servent au debug et ne représentent pas des pages finales de l'application.
@@ -121,7 +132,32 @@ Les fichiers `.log`, s'ils sont présents, servent uniquement à conserver des t
 
 ## Prochaines améliorations possibles
 
-- préparer le CRUD des principales tables ;
+- créer les formulaires CRUD du back-office ;
+- gérer automatiquement les tables d'association depuis les formulaires de jeu ;
 - ajouter l'upload d'images ;
-- compléter le back-office ;
 - améliorer la gestion d'erreurs avec `try/catch` et `throw new Exception(...)`.
+
+## Back-office
+
+Le back-office centralise l'administration du catalogue.
+
+Il propose des écrans de consultation et des formulaires métier pour :
+- les jeux ;
+- les genres, thèmes et plateformes ;
+- les éditeurs, développeurs, distributeurs et nationalités ;
+- les utilisateurs ;
+- les commentaires.
+
+Les tables d'association ne sont pas présentées comme des pages séparées. Les relations sont gérées depuis les formulaires métier : un jeu peut être associé à des genres, thèmes, plateformes et prix par distributeur directement depuis son formulaire.
+
+Les clés étrangères sont remplacées par des libellés lisibles dans les tableaux d'administration.
+
+## Interface de liaison du formulaire de jeu
+
+Le formulaire d’administration des jeux utilise une sélection progressive pour les relations multiples.
+
+L’administrateur choisit un genre, un thème ou une plateforme dans une liste déroulante, puis l’ajoute à la fiche du jeu. Les éléments sélectionnés apparaissent sous forme de bulles retirable. Le formulaire transmettra ensuite les identifiants sélectionnés dans des tableaux POST (`genres[]`, `themes[]`, `plateformes[]`).
+
+Pour les prix, l’administrateur choisit un distributeur, saisit un prix, puis l’ajoute à la fiche du jeu. Chaque ligne ajoutée associe un distributeur à son prix, sans afficher directement la table technique `vendu_par`.
+
+Cette interface prépare le futur CRUD complet : les tables d’association restent invisibles comme pages de back-office, mais leurs données seront bien pilotées depuis les formulaires métier.
