@@ -37,5 +37,11 @@
 
             <button type="submit">Se connecter</button>
         </form>
+        <p class="auth-link">
+            Pas encore de compte ?
+            <a href="<?= BASE_URL ?>index.php?controller=auth&action=register">
+                Créer un compte
+            </a>
+        </p>
     </section>
 </main>

@@ -75,6 +75,16 @@ body {
     transform: translateY(-1px);
 }
 
+.main-nav__button--secondary {
+    background-color: transparent;
+    color: #ffffff;
+    border: 1px solid #ffffff;
+}
+
+.main-nav__button--secondary:hover {
+    background-color: #33333c;
+}
+
 /* ----------------------------- */
 /* ----------- Pages ----------- */
 /* ----------------------------- */
@@ -138,6 +148,22 @@ main {
     background-color: #ffe5e5;
     color: #9b1c1c;
     font-weight: bold;
+}
+
+.auth-link {
+    margin-top: 1rem;
+    text-align: center;
+    color: #666;
+}
+
+.auth-link a {
+    color: #4b0082;
+    font-weight: bold;
+    text-decoration: none;
+}
+
+.auth-link a:hover {
+    text-decoration: underline;
 }
 
 .form-group {

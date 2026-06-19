@@ -111,6 +111,49 @@ class UserManager {
 
         return $usersById;
     }
+
+    
+    /* ------------------------------------ */
+    /* ----------- Méthode add ------------ */
+    /* ------------------------------------ */
+
+    /*
+        Ajoute un utilisateur en base.
+
+        Le contrôleur prépare d'abord un objet User avec des données validées.
+        Le mot de passe doit déjà être hashé avant d'arriver ici.
+
+        L'inscription publique crée uniquement des utilisateurs classiques :
+        admin vaut donc 0 dans le contrôleur public.
+    */
+    public function add(User $user){
+        $req = $this->bdd->prepare('
+            INSERT INTO users (
+                mail,
+                nom,
+                prenom,
+                pass_hash,
+                admin
+            )
+            VALUES (
+                :mail,
+                :nom,
+                :prenom,
+                :passHash,
+                :admin
+            )
+        ');
+
+        $req->bindValue(':mail', $user->getMail(), PDO::PARAM_STR);
+        $req->bindValue(':nom', $user->getNom(), PDO::PARAM_STR);
+        $req->bindValue(':prenom', $user->getPrenom(), PDO::PARAM_STR);
+        $req->bindValue(':passHash', $user->getPassHash(), PDO::PARAM_STR);
+        $req->bindValue(':admin', $user->getAdmin(), PDO::PARAM_INT);
+
+        $req->execute();
+
+        return $this->bdd->lastInsertId();
+    }
 }
 
 ?>

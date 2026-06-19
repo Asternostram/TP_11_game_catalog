@@ -30,6 +30,10 @@
             <a class="main-nav__button" href="<?= BASE_URL ?>index.php?controller=auth&action=login">
                 Connexion
             </a>
+
+            <a class="main-nav__button main-nav__button--secondary" href="<?= BASE_URL ?>index.php?controller=auth&action=register">
+                Inscription
+            </a>
         <?php } ?>
     </div>
 </nav>
