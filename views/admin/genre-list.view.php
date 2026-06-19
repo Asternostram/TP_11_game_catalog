@@ -1,9 +1,9 @@
 <main class="admin-page">
     <section class="admin-header admin-header--with-actions">
         <div>
-            <p class="admin-header__eyebrow">Catalogue</p>
+            <p class="admin-header__eyebrow">Back-office</p>
             <h1>Genres</h1>
-            <p>Gérez les entrées disponibles pour le catalogue.</p>
+            <p>Gérez les genres utilisés pour classer les jeux.</p>
         </div>
 
         <div class="admin-header__actions">
@@ -34,27 +34,11 @@
                             <td><?= htmlspecialchars($genre->getIdGenre()) ?></td>
                             <td><?= htmlspecialchars($genre->getLibGenre()) ?></td>
                             <td class="admin-table__actions">
-                                <a
-                                    class="admin-link admin-link--edit"
-                                    href="<?= BASE_URL ?>index.php?controller=admin&action=editGenre&id=<?= htmlspecialchars($genre->getIdGenre()) ?>"
-                                >
-                                    Modifier
-                                </a>
+                                <a class="admin-link admin-link--edit" href="<?= BASE_URL ?>index.php?controller=admin&action=editGenre&id=<?= htmlspecialchars($genre->getIdGenre()) ?>">Modifier</a>
 
-                                <form
-                                    class="admin-inline-form"
-                                    method="POST"
-                                    action="<?= BASE_URL ?>index.php?controller=admin&action=deleteGenre"
-                                >
-                                    <input
-                                        type="hidden"
-                                        name="idGenre"
-                                        value="<?= htmlspecialchars($genre->getIdGenre()) ?>"
-                                    >
-
-                                    <button class="admin-link admin-link--delete" type="submit">
-                                        Supprimer
-                                    </button>
+                                <form class="admin-inline-form" method="POST" action="<?= BASE_URL ?>index.php?controller=admin&action=deleteGenre">
+                                    <input type="hidden" name="idGenre" value="<?= htmlspecialchars($genre->getIdGenre()) ?>">
+                                    <button class="admin-link admin-link--delete" type="submit">Supprimer</button>
                                 </form>
                             </td>
                         </tr>

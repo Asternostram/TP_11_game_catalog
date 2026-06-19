@@ -8,10 +8,10 @@
 */
 
 document.addEventListener('DOMContentLoaded', function () {
-    const flashMessages = document.querySelectorAll('.flash-popup__message');
+    var flashMessages = document.querySelectorAll('.flash-popup__message');
 
     flashMessages.forEach(function (message) {
-        const closeButton = message.querySelector('.flash-popup__close');
+        var closeButton = message.querySelector('.flash-popup__close');
 
         if (closeButton !== null) {
             closeButton.addEventListener('click', function () {
@@ -27,6 +27,10 @@ document.addEventListener('DOMContentLoaded', function () {
     function hideFlashMessage(message) {
         message.classList.add('is-hidden');
 
+        /*
+            La suppression du HTML attend la fin de la transition CSS.
+            Sinon le message disparaîtrait sans animation.
+        */
         setTimeout(function () {
             message.remove();
         }, 250);

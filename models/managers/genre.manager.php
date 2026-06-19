@@ -7,8 +7,6 @@ class GenreManager {
     private $bdd;
 
     public function setBdd(PDO $bdd){
-        // Le typage PDO indique que $bdd doit obligatoirement être un objet PDO.
-        // Le manager reçoit donc bien une connexion à la base.
         $this->bdd = $bdd;
     }
 
@@ -20,16 +18,6 @@ class GenreManager {
     /* ------------ Méthode getAll ----------- */
     /* --------------------------------------- */
 
-    /*
-        Récupère tous les genres enregistrés en base.
-
-        Cette méthode servira notamment au back-office :
-        affichage de la liste complète des genres, formulaires d'ajout/modification
-        de jeu, cases à cocher, listes déroulantes, etc.
-
-        Contrairement à findByGame(), cette méthode ne filtre pas par jeu.
-        Elle retourne simplement tous les objets Genre disponibles.
-    */
     public function getAll(){
         $genres = [];
 
@@ -50,57 +38,6 @@ class GenreManager {
         return $genres;
     }
 
-    /* ---------------------------------------------- */
-    /* ----------- Méthode findByGame --------------- */
-    /* ---------------------------------------------- */
-
-    /*
-        Récupère les genres associés à un jeu.
-
-        La table genre ne contient pas directement id_game.
-        Il faut donc passer par la table de liaison est_de_genre.
-
-        Le marqueur nommé :idGame permet d'utiliser une requête préparée :
-        on ne concatène pas directement l'id du jeu dans le SQL.
-    */
-    public function findByGame($idGame){
-        $genres = [];
-
-        $req = $this->bdd->prepare('
-            SELECT
-                g.id_genre AS idGenre,
-                g.lib_genre AS libGenre
-            FROM genre g
-
-            INNER JOIN est_de_genre eg
-                ON g.id_genre = eg.id_genre
-
-            WHERE eg.id_game = :idGame
-
-            ORDER BY g.lib_genre ASC
-        ');
-
-        $req->execute([
-            'idGame' => $idGame
-        ]);
-
-        while ($donnees = $req->fetch(PDO::FETCH_ASSOC)) {
-            $genres[] = new Genre($donnees);
-        }
-
-        return $genres;
-    }
-
-    /* -------------------------------------- */
-    /* ----------- Méthode getById ---------- */
-    /* -------------------------------------- */
-
-    /*
-        Récupère un genre à partir de son identifiant.
-
-        Cette méthode sera utilisée pour afficher le formulaire de modification.
-        Si aucun genre ne correspond à l'id demandé, la méthode retourne null.
-    */
     public function getById($idGenre){
         $req = $this->bdd->prepare('
             SELECT
@@ -122,43 +59,18 @@ class GenreManager {
         return new Genre($donnees);
     }
 
-    /* ------------------------------------ */
-    /* ----------- Méthode add ------------ */
-    /* ------------------------------------ */
-
-    /*
-        Ajoute un genre en base.
-
-        Le contrôleur construit d'abord un objet Genre avec les données validées.
-        Le manager reçoit ensuite cet objet et insère ses valeurs dans la table genre.
-    */
     public function add(Genre $genre){
         $req = $this->bdd->prepare('
-            INSERT INTO genre (
-                lib_genre
-            )
-            VALUES (
-                :libGenre
-            )
+            INSERT INTO genre (lib_genre)
+            VALUES (:libGenre)
         ');
 
         $req->bindValue(':libGenre', $genre->getLibGenre(), PDO::PARAM_STR);
-
         $req->execute();
 
         return $this->bdd->lastInsertId();
     }
 
-    /* --------------------------------------- */
-    /* ----------- Méthode update ------------ */
-    /* --------------------------------------- */
-
-    /*
-        Modifie un genre existant.
-
-        L'id du genre permet d'identifier la ligne à modifier.
-        Le libellé est fourni par l'objet Genre reçu en paramètre.
-    */
     public function update(Genre $genre){
         $req = $this->bdd->prepare('
             UPDATE genre
@@ -168,21 +80,23 @@ class GenreManager {
 
         $req->bindValue(':libGenre', $genre->getLibGenre(), PDO::PARAM_STR);
         $req->bindValue(':idGenre', $genre->getIdGenre(), PDO::PARAM_INT);
-
         $req->execute();
     }
 
-    /* --------------------------------------- */
-    /* ----------- Méthode delete ------------ */
-    /* --------------------------------------- */
+    public function countGamesByGenre($idGenre){
+        $req = $this->bdd->prepare('
+            SELECT COUNT(*) AS nbGames
+            FROM est_de_genre
+            WHERE id_genre = :idGenre
+        ');
 
-    /*
-        Supprime un genre à partir de son identifiant.
+        $req->bindValue(':idGenre', $idGenre, PDO::PARAM_INT);
+        $req->execute();
 
-        Attention : si ce genre est encore lié à des jeux dans est_de_genre,
-        la base peut refuser la suppression à cause des contraintes de clés étrangères.
-        Cette situation devra être gérée plus finement plus tard.
-    */
+        $donnees = $req->fetch(PDO::FETCH_ASSOC);
+        return (int) $donnees['nbGames'];
+    }
+
     public function delete($idGenre){
         $req = $this->bdd->prepare('
             DELETE FROM genre
@@ -190,8 +104,64 @@ class GenreManager {
         ');
 
         $req->bindValue(':idGenre', $idGenre, PDO::PARAM_INT);
-
         $req->execute();
+    }
+
+    public function findByGame($idGame){
+        $genres = [];
+
+        /*
+            La relation entre un jeu et ses genres passe par est_de_genre.
+            La jointure permet de retourner des objets Genre complets plutôt
+            que de laisser le contrôleur manipuler directement la table de liaison.
+        */
+        $req = $this->bdd->prepare('
+            SELECT
+                g.id_genre AS idGenre,
+                g.lib_genre AS libGenre
+            FROM genre g
+            INNER JOIN est_de_genre eg
+                ON g.id_genre = eg.id_genre
+            WHERE eg.id_game = :idGame
+            ORDER BY g.lib_genre ASC
+        ');
+
+        $req->bindValue(':idGame', $idGame, PDO::PARAM_INT);
+        $req->execute();
+
+        while ($donnees = $req->fetch(PDO::FETCH_ASSOC)) {
+            $genres[] = new Genre($donnees);
+        }
+
+        return $genres;
+    }
+
+    public function syncGameGenres($idGame, array $genreIds){
+        /*
+            Synchronisation complète des genres d'un jeu.
+
+            On supprime d'abord les anciennes liaisons, puis on insère la liste
+            validée par le contrôleur. Cette méthode évite de comparer une par
+            une les anciennes et nouvelles sélections du formulaire.
+        */
+        $deleteReq = $this->bdd->prepare('
+            DELETE FROM est_de_genre
+            WHERE id_game = :idGame
+        ');
+
+        $deleteReq->bindValue(':idGame', $idGame, PDO::PARAM_INT);
+        $deleteReq->execute();
+
+        $insertReq = $this->bdd->prepare('
+            INSERT INTO est_de_genre (id_game, id_genre)
+            VALUES (:idGame, :idGenre)
+        ');
+
+        foreach ($genreIds as $idGenre) {
+            $insertReq->bindValue(':idGame', $idGame, PDO::PARAM_INT);
+            $insertReq->bindValue(':idGenre', $idGenre, PDO::PARAM_INT);
+            $insertReq->execute();
+        }
     }
 }
 

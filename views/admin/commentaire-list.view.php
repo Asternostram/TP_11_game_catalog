@@ -3,7 +3,7 @@
         <div>
             <p class="admin-header__eyebrow">Communauté</p>
             <h1>Commentaires</h1>
-            <p>Liste des avis publiés sur les fiches de jeux.</p>
+            <p>Consultez et modérez les commentaires publiés.</p>
         </div>
 
         <div class="admin-header__actions">
@@ -50,10 +50,15 @@
                             <td><?= $authorLabel ?></td>
                             <td><?= $gameLabel ?></td>
                             <td><span class="admin-badge"><?= htmlspecialchars($commentaire->getNote()) ?>/20</span></td>
-                            <td class="admin-table__comment"><?= htmlspecialchars($commentaire->getCommentaire()) ?></td>
+                            <td><?= htmlspecialchars($commentaire->getCommentaire()) ?></td>
                             <td class="admin-table__actions">
                                 <a class="admin-link admin-link--edit" href="<?= BASE_URL ?>index.php?controller=admin&action=editCommentaire&idUser=<?= htmlspecialchars($commentaire->getIdUser()) ?>&idGame=<?= htmlspecialchars($commentaire->getIdGame()) ?>">Modifier</a>
-                                <a class="admin-link admin-link--delete" href="<?= BASE_URL ?>index.php?controller=admin&action=deleteCommentaire&idUser=<?= htmlspecialchars($commentaire->getIdUser()) ?>&idGame=<?= htmlspecialchars($commentaire->getIdGame()) ?>">Supprimer</a>
+
+                                <form class="admin-inline-form" method="POST" action="<?= BASE_URL ?>index.php?controller=admin&action=deleteCommentaire">
+                                    <input type="hidden" name="idUser" value="<?= htmlspecialchars($commentaire->getIdUser()) ?>">
+                                    <input type="hidden" name="idGame" value="<?= htmlspecialchars($commentaire->getIdGame()) ?>">
+                                    <button class="admin-link admin-link--delete" type="submit">Supprimer</button>
+                                </form>
                             </td>
                         </tr>
                     <?php } ?>

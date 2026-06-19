@@ -4,11 +4,8 @@ require_once ROOT_PATH . '/models/classes/developpeur.class.php';
 
 class DeveloppeurManager {
 
-    // Connexion PDO utilisée par le manager pour communiquer avec la base.
     private $bdd;
 
-    // Le typage PDO impose que $bdd soit bien une connexion PDO valide.
-    // Le manager pourra ensuite utiliser $this->bdd->prepare().
     public function setBdd(PDO $bdd){
         $this->bdd = $bdd;
     }
@@ -17,12 +14,6 @@ class DeveloppeurManager {
         $this->setBdd($bdd);
     }
 
-    /* --------------------------------------- */
-    /* ------------ Méthode getAll ----------- */
-    /* --------------------------------------- */
-
-    // Récupère tous les développeurs sous forme de liste classique.
-    // Utile pour afficher une liste complète ou alimenter un futur formulaire.
     public function getAll(){
         $developpeurs = [];
 
@@ -44,23 +35,88 @@ class DeveloppeurManager {
         return $developpeurs;
     }
 
-    /* ------------------------------------------ */
-    /* ----------- Méthode getAllById ---------- */
-    /* ------------------------------------------ */
-
-    // Récupère tous les développeurs dans un tableau indexé par idDeveloppeur.
-    // Cette structure permet de retrouver directement un développeur à partir de son identifiant,
-    // sans devoir reparcourir toute la liste à chaque recherche.
     public function getAllById(){
         $developpeursById = [];
 
-        $developpeurs = $this->getAll();
-
-        foreach ($developpeurs as $developpeur) {
+        foreach ($this->getAll() as $developpeur) {
             $developpeursById[$developpeur->getIdDeveloppeur()] = $developpeur;
         }
 
         return $developpeursById;
+    }
+
+    public function getById($idDeveloppeur){
+        $req = $this->bdd->prepare('
+            SELECT
+                id_developpeur AS idDeveloppeur,
+                nom_developpeur AS nomDeveloppeur,
+                id_pays AS idPays
+            FROM developpeur
+            WHERE id_developpeur = :idDeveloppeur
+        ');
+
+        $req->bindValue(':idDeveloppeur', $idDeveloppeur, PDO::PARAM_INT);
+        $req->execute();
+
+        $donnees = $req->fetch(PDO::FETCH_ASSOC);
+
+        if ($donnees === false) {
+            return null;
+        }
+
+        return new Developpeur($donnees);
+    }
+
+    public function add(Developpeur $developpeur){
+        $req = $this->bdd->prepare('
+            INSERT INTO developpeur (nom_developpeur, id_pays)
+            VALUES (:nomDeveloppeur, :idPays)
+        ');
+
+        $req->bindValue(':nomDeveloppeur', $developpeur->getNomDeveloppeur(), PDO::PARAM_STR);
+        $req->bindValue(':idPays', $developpeur->getIdPays(), PDO::PARAM_INT);
+        $req->execute();
+
+        return $this->bdd->lastInsertId();
+    }
+
+    public function update(Developpeur $developpeur){
+        $req = $this->bdd->prepare('
+            UPDATE developpeur
+            SET
+                nom_developpeur = :nomDeveloppeur,
+                id_pays = :idPays
+            WHERE id_developpeur = :idDeveloppeur
+        ');
+
+        $req->bindValue(':nomDeveloppeur', $developpeur->getNomDeveloppeur(), PDO::PARAM_STR);
+        $req->bindValue(':idPays', $developpeur->getIdPays(), PDO::PARAM_INT);
+        $req->bindValue(':idDeveloppeur', $developpeur->getIdDeveloppeur(), PDO::PARAM_INT);
+        $req->execute();
+    }
+
+    public function countGamesByDeveloppeur($idDeveloppeur){
+        $req = $this->bdd->prepare('
+            SELECT COUNT(*) AS nbGames
+            FROM game
+            WHERE id_developpeur = :idDeveloppeur
+        ');
+
+        $req->bindValue(':idDeveloppeur', $idDeveloppeur, PDO::PARAM_INT);
+        $req->execute();
+
+        $donnees = $req->fetch(PDO::FETCH_ASSOC);
+        return (int) $donnees['nbGames'];
+    }
+
+    public function delete($idDeveloppeur){
+        $req = $this->bdd->prepare('
+            DELETE FROM developpeur
+            WHERE id_developpeur = :idDeveloppeur
+        ');
+
+        $req->bindValue(':idDeveloppeur', $idDeveloppeur, PDO::PARAM_INT);
+        $req->execute();
     }
 }
 

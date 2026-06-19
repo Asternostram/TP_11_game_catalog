@@ -1,6 +1,6 @@
 <?php
     $isEdit = ($formMode === 'edit');
-    $pageTitle = $isEdit ? 'Modifier : ' . $nationalite->getPays() : 'Ajouter une nationalité';
+    $pageTitle = $isEdit ? 'Modifier une nationalité : ' . $nationalite->getPays() : 'Ajouter une nationalité';
     $formAction = $isEdit ? 'updateNationalite' : 'storeNationalite';
     $value = $isEdit ? $nationalite->getPays() : '';
 ?>
@@ -10,7 +10,7 @@
         <div>
             <p class="admin-header__eyebrow">Back-office</p>
             <h1><?= htmlspecialchars($pageTitle) ?></h1>
-            <p>Renseignez les informations de l'entrée.</p>
+            <p>Renseignez le pays.</p>
         </div>
 
         <div class="admin-header__actions">
@@ -19,13 +19,13 @@
     </section>
 
     <section class="admin-panel admin-panel--narrow">
-        <form class="admin-form" method="POST" action="<?= BASE_URL ?>index.php?controller=admin&action=<?= $formAction ?>">
+        <form class="admin-form" method="POST" action="<?= BASE_URL ?>index.php?controller=admin&action=<?= htmlspecialchars($formAction) ?>">
             <?php if ($isEdit) { ?>
-                <input type="hidden" name="id" value="<?= htmlspecialchars($nationalite->getIdPays()) ?>">
+                <input type="hidden" name="idPays" value="<?= htmlspecialchars($nationalite->getIdPays()) ?>">
             <?php } ?>
 
             <div class="form-group">
-                <label for="pays">Nom du pays</label>
+                <label for="pays">Pays</label>
                 <input type="text" id="pays" name="pays" value="<?= htmlspecialchars($value) ?>" required>
             </div>
 

@@ -1,9 +1,9 @@
 <main class="admin-page">
     <section class="admin-header admin-header--with-actions">
         <div>
-            <p class="admin-header__eyebrow">Acteurs</p>
+            <p class="admin-header__eyebrow">Back-office</p>
             <h1>Distributeurs</h1>
-            <p>Gérez les entrées disponibles pour le catalogue.</p>
+            <p>Gérez les distributeurs et boutiques utilisés pour les prix.</p>
         </div>
 
         <div class="admin-header__actions">
@@ -35,7 +35,11 @@
                             <td><?= htmlspecialchars($distributeur->getLibDistrib()) ?></td>
                             <td class="admin-table__actions">
                                 <a class="admin-link admin-link--edit" href="<?= BASE_URL ?>index.php?controller=admin&action=editDistributeur&id=<?= htmlspecialchars($distributeur->getIdDistributeur()) ?>">Modifier</a>
-                                <a class="admin-link admin-link--delete" href="<?= BASE_URL ?>index.php?controller=admin&action=deleteDistributeur&id=<?= htmlspecialchars($distributeur->getIdDistributeur()) ?>">Supprimer</a>
+
+                                <form class="admin-inline-form" method="POST" action="<?= BASE_URL ?>index.php?controller=admin&action=deleteDistributeur">
+                                    <input type="hidden" name="idDistributeur" value="<?= htmlspecialchars($distributeur->getIdDistributeur()) ?>">
+                                    <button class="admin-link admin-link--delete" type="submit">Supprimer</button>
+                                </form>
                             </td>
                         </tr>
                     <?php } ?>

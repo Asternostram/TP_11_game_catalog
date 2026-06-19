@@ -23,7 +23,7 @@ class CommentaireManager {
     /*
         Récupère tous les commentaires enregistrés en base.
 
-        Cette méthode servira surtout au futur back-office.
+        Cette méthode sert surtout à la liste de modération du back-office.
         Pour la fiche détail d'un jeu, on utilisera findByGame().
     */
     public function getAll(){

@@ -1,170 +1,264 @@
-# Game Catalog Manager
+# TP 11 - Game Catalog
 
-Projet pédagogique PHP POO / MVC simplifié réalisé dans le cadre du TP 11.
+Projet pédagogique réalisé en PHP POO avec PDO, MySQL et une architecture MVC maison.
 
-Le dépôt est prévu pour être cloné directement par le formateur. Pour simplifier la correction, certaines informations qui seraient normalement séparées dans un fichier local ou exclues par `.gitignore` restent volontairement visibles dans le projet.
+L'application permet de consulter un catalogue de jeux vidéo, de gérer les commentaires côté utilisateur et d'administrer les données principales depuis un back-office réservé aux administrateurs.
+
+Le dépôt est prévu pour être cloné et testé directement dans un environnement WAMP. Certaines informations de configuration et certains comptes de test restent donc visibles afin de faciliter la correction.
 
 ## Installation rapide
 
-1. Cloner le dépôt dans le dossier local de WAMP, par exemple :
+1. Placer le projet dans le dossier local de WAMP :
+
+```text
 C:/wamp64/www/TP_11_game_catalog/
+```
 
 2. Créer une base MySQL nommée :
+
+```text
 game_catalog
+```
 
 3. Importer le fichier SQL :
+
+```text
 database/game_catalog.sql
+```
 
-4. Vérifier si besoin les identifiants de connexion dans :
+4. Vérifier si besoin les paramètres de connexion :
+
+```text
 config/connexion.php
+```
 
-5. Lancer le projet :
+5. Lancer le projet depuis le navigateur :
+
+```text
 http://localhost/TP_11_game_catalog/
+```
 
-Catalogue public :
+Accès direct au catalogue :
+
+```text
 http://localhost/TP_11_game_catalog/index.php?controller=game&action=list
+```
 
-Page de connexion :
-http://localhost/TP_11_game_catalog/index.php?controller=auth&action=login
+Accès direct au back-office :
 
-Page d’inscription :
-http://localhost/TP_11_game_catalog/index.php?controller=auth&action=register
-
-Back-office :
+```text
 http://localhost/TP_11_game_catalog/index.php?controller=admin&action=index
+```
 
 ## Comptes de test
 
-Mot de passe commun aux comptes de test :
-Azerty123!
+Mot de passe commun :
 
-Comptes disponibles :
+```text
+Azerty123!
+```
+
+Compte administrateur :
+
+```text
 admin@gamecatalog.local
+```
+
+Comptes utilisateurs :
+
+```text
 user1@gamecatalog.local
 user2@gamecatalog.local
 user3@gamecatalog.local
+```
 
-Compte administrateur :
-admin@gamecatalog.local
+## Fonctionnalités principales
 
-## Base de données et images
+### Partie publique
 
-Nom de la base : game_catalog
+- consultation du catalogue des jeux ;
+- affichage de la fiche détaillée d'un jeu ;
+- affichage des genres, thèmes, plateformes et prix par distributeur ;
+- inscription publique ;
+- connexion et déconnexion ;
+- consultation des commentaires ;
+- ajout, modification et suppression de son propre commentaire pour un utilisateur connecté.
 
-Fichier SQL : database/game_catalog.sql
+### Back-office
 
-Modification ajoutée pour la gestion des images : la table `game` contient un champ `image_path`.
+- accès réservé aux administrateurs ;
+- tableau de bord d'administration ;
+- CRUD sur les jeux ;
+- CRUD sur les genres, thèmes et plateformes ;
+- CRUD sur les distributeurs, nationalités, éditeurs et développeurs ;
+- CRUD sur les utilisateurs ;
+- gestion des commentaires ;
+- gestion des relations d'un jeu depuis le formulaire métier du jeu.
 
-Image par défaut attendue : assets/img/games/default-cover.png
+Les tables d'association ne sont pas exposées comme des pages d'administration autonomes. Elles sont manipulées depuis les formulaires métier, avec des libellés compréhensibles pour l'administrateur.
 
-Le chemin de l'image est stocké en base. Le fichier image reste dans le dossier `assets/img/games/`.
+## Architecture générale
 
-## Fichiers principaux
+```text
+index.php
+config/
+controllers/
+models/
+views/
+assets/
+database/
+```
 
-index.php : point d'entrée et routeur principal.
+`index.php` sert de routeur principal.
 
-config/config.php : définit `BASE_URL` et `ROOT_PATH`.
+`config/config.php` définit notamment `BASE_URL` et `ROOT_PATH`.
 
-config/connexion.php : crée l'objet PDO `$bdd`.
+`config/connexion.php` crée l'objet PDO `$bdd`.
 
-models/classes/ : contient les classes métier du projet : `Game`, `Editeur`, `Developpeur`, `Nationalite`, `Genre`, `Theme`, `Plateforme`, `Distributeur`, `VenduPar`, `User` et `Commentaire`.
+`models/classes/` contient les classes métier.
 
-models/managers/ : contient les managers chargés d'accéder à la base avec PDO.
+`models/managers/` contient les managers responsables des requêtes SQL.
 
-controllers/public/game.controller.php : contrôleur public du catalogue et de la page détail.
+`controllers/public/` contient les contrôleurs publics.
 
-controllers/public/auth.controller.php : contrôleur de connexion, inscription et déconnexion.
+`controllers/admin/` contient le contrôleur principal du back-office et ses fichiers spécialisés.
 
-controllers/public/commentaire.controller.php : contrôleur d'ajout, modification et suppression des commentaires des utilisateurs connectés.
+`views/public/` contient les vues publiques.
 
-controllers/admin/admin.controller.php : contrôleur du back-office, réservé aux administrateurs.
+`views/admin/` contient les vues du back-office.
 
-views/public/game.view.php : vue du catalogue public.
+`views/templates/` contient les éléments communs, comme le menu et les messages flash.
 
-views/public/game-detail.view.php : vue de détail d'un jeu, organisée en blocs : fiche principale, informations liées, prix et commentaires.
+`assets/style/style.css` contient la mise en forme du site.
 
-views/public/login.view.php : vue du formulaire de connexion.
+`assets/script/` contient les scripts JavaScript d'amélioration d'interface.
 
-views/public/register.view.php : vue du formulaire d’inscription publique.
+## Découpage du back-office
 
-views/admin/ : contient les vues de lecture du back-office et les formulaires métier préparés pour le CRUD.
+Le back-office est piloté par `controllers/admin/admin.controller.php`.
 
-## État actuel
+Ce contrôleur :
 
-Fonctionnalités présentes :
+- protège l'accès administrateur ;
+- instancie les managers nécessaires ;
+- déclare les fonctions utilitaires du back-office ;
+- oriente les actions vers les fichiers spécialisés.
 
-- connexion PDO ;
-- classes métier avec hydratation ;
-- managers dédiés aux principales tables ;
-- catalogue public avec cards ;
-- prix minimum affiché sur les cards ;
-- page détail avec description complète, éditeur, développeur, genres, thèmes, plateformes, prix par distributeur et commentaires ;
-- image par défaut pour les jeux ;
-- authentification avec `password_verify()` ;
-- inscription publique avec `password_hash()` ;
-- session utilisateur ;
-- affichage dynamique du menu selon l'état connecté/admin ;
-- ajout, modification et suppression de son propre commentaire pour les utilisateurs connectés ;
-- messages flash affichés sous forme de popup avec disparition automatique ;
-- back-office protégé réservé aux admins ;
-- back-office en lecture pour les jeux, genres, thèmes, plateformes, éditeurs, développeurs, distributeurs, nationalités, utilisateurs et commentaires ;
-- données de test SQL.
+Les actions sont ensuite réparties dans plusieurs fichiers :
 
-Choix retenus pour le back-office :
+- `admin-game.controller.php` pour les jeux ;
+- `admin-classification.controller.php` pour les genres, thèmes et plateformes ;
+- `admin-actor.controller.php` pour les distributeurs, nationalités, éditeurs et développeurs ;
+- `admin-community.controller.php` pour les utilisateurs et les commentaires.
 
-- les tables d'association ne sont pas exposées comme pages administrables ;
-- les relations restent pourtant administrables depuis les formulaires métier ;
-- un jeu devra être relié à ses genres, thèmes, plateformes et prix depuis le formulaire de jeu ;
-- un éditeur ou un développeur devra être relié à son pays depuis son propre formulaire ;
-- les clés étrangères ne sont pas affichées brutalement dans les tableaux ;
-- les écrans affichent des libellés lisibles : nom d'éditeur, nom de développeur, pays, auteur, titre du jeu, etc. ;
-- les futures opérations CRUD devront gérer automatiquement les tables d'association en arrière-plan.
+Ce découpage évite d'avoir un seul contrôleur trop volumineux, tout en conservant une architecture simple et proche du modèle MVC utilisé dans le projet.
 
-Choix d'accès retenu :
+## Gestion des relations
 
-- visiteur non connecté : catalogue et fiches détaillées ;
-- utilisateur connecté : catalogue, fiches détaillées, consultation et ajout/modification/suppression de son propre commentaire ;
-- administrateur : droits utilisateur + accès au back-office.
+La classe `GameCatalog` n'est plus utilisée.
 
-Des fichiers temporaires de test peuvent être présents pendant le développement. Ils servent au debug et ne représentent pas des pages finales de l'application.
+La logique retenue est la suivante :
 
-## Git, configuration et logs
+- `GameManager` récupère les objets `Game` ;
+- les relations sont récupérées avec les managers concernés ;
+- le contrôleur prépare les données nécessaires ;
+- la vue affiche les données déjà préparées.
 
-Dans un vrai projet, les fichiers sensibles, fichiers `.log` et fichiers d'environnement seraient généralement exclus du dépôt.
+Les relations d'un jeu sont synchronisées par les managers spécialisés :
 
-Dans ce TP privé, une entorse volontaire est faite : le projet doit pouvoir être cloné et testé directement par le formateur. Les informations utiles à la correction peuvent donc rester dans le dépôt.
+- `GenreManager::syncGameGenres()` ;
+- `ThemeManager::syncGameThemes()` ;
+- `PlateformeManager::syncGamePlateformes()` ;
+- `VenduParManager::syncGamePrices()`.
 
-Les fichiers `.log`, s'ils sont présents, servent uniquement à conserver des traces techniques ou des étapes de debug : erreurs PHP, erreurs SQL, messages de test ou détails d'exécution.
+Lors de la création ou de la modification d'un jeu, les données principales et les relations sont traitées dans une transaction SQL. Si une étape échoue, la transaction est annulée.
 
-## Prochaines améliorations possibles
+## Sécurité et validations
 
-- implémenter les traitements CRUD du back-office ;
-- brancher les formulaires métier sur les méthodes d’ajout, modification et suppression ;
-- gérer automatiquement les tables d’association depuis les formulaires de jeu ;
-- ajouter l'upload d'images ;
-- améliorer la gestion d'erreurs avec `try/catch` et `throw new Exception(...)`.
+Les accès sensibles vérifient l'état de session et le rôle administrateur quand c'est nécessaire.
 
-## Back-office
+Les données reçues depuis les formulaires sont vérifiées avec `isset()` et `filter_var()` lorsque le type attendu le nécessite.
 
-Le back-office centralise l'administration du catalogue.
+Les requêtes SQL passent par PDO avec des requêtes préparées et `bindValue()` pour les insertions, modifications et suppressions.
 
-Il propose des écrans de consultation et des formulaires métier pour :
-- les jeux ;
-- les genres, thèmes et plateformes ;
-- les éditeurs, développeurs, distributeurs et nationalités ;
-- les utilisateurs ;
-- les commentaires.
+Les valeurs affichées dans les vues sont protégées avec `htmlspecialchars()`.
 
-Les tables d'association ne sont pas présentées comme des pages séparées. Les relations sont gérées depuis les formulaires métier : un jeu peut être associé à des genres, thèmes, plateformes et prix par distributeur directement depuis son formulaire.
+Les mots de passe sont stockés avec `password_hash()` et vérifiés avec `password_verify()`.
 
-Les clés étrangères sont remplacées par des libellés lisibles dans les tableaux d'administration.
+Les suppressions du back-office passent par des formulaires `POST`.
 
-## Interface de liaison du formulaire de jeu
+Les suppressions de données encore utilisées sont bloquées avant de provoquer une erreur SQL liée aux clés étrangères.
 
-Le formulaire d’administration des jeux utilise une sélection progressive pour les relations multiples.
+Un utilisateur connecté ne peut modifier ou supprimer que ses propres commentaires.
 
-L’administrateur choisit un genre, un thème ou une plateforme dans une liste déroulante, puis l’ajoute à la fiche du jeu. Les éléments sélectionnés apparaissent sous forme de bulles retirable. Le formulaire transmettra ensuite les identifiants sélectionnés dans des tableaux POST (`genres[]`, `themes[]`, `plateformes[]`).
+## Interface et fichiers front
 
-Pour les prix, l’administrateur choisit un distributeur, saisit un prix, puis l’ajoute à la fiche du jeu. Chaque ligne ajoutée associe un distributeur à son prix, sans afficher directement la table technique `vendu_par`.
+Le CSS principal se trouve dans :
 
-Cette interface prépare le futur CRUD complet : les tables d’association restent invisibles comme pages de back-office, mais leurs données seront bien pilotées depuis les formulaires métier.
+```text
+assets/style/style.css
+```
+
+Le fichier est organisé par grandes zones :
+
+- base et menu ;
+- pages publiques ;
+- catalogue et détail jeu ;
+- commentaires ;
+- messages flash ;
+- back-office ;
+- règles responsive.
+
+Les scripts JavaScript sont séparés du HTML :
+
+```text
+assets/script/flash.js
+assets/script/admin-relations.js
+```
+
+Ils utilisent `querySelector` et `querySelectorAll` pour cibler les éléments de la page.
+
+Le formulaire de jeu utilise JavaScript pour améliorer la sélection des genres, thèmes, plateformes et prix par distributeur. Le serveur revalide tout de même les données reçues.
+
+## Base de données
+
+Nom de la base :
+
+```text
+game_catalog
+```
+
+Fichier SQL :
+
+```text
+database/game_catalog.sql
+```
+
+La table `game` contient un champ `image_path`.
+
+Image par défaut attendue :
+
+```text
+assets/img/games/default-cover.png
+```
+
+## Vérifications conseillées
+
+Avant une remise ou après une modification importante, vérifier :
+
+- l'accès au catalogue public ;
+- l'accès à une fiche détaillée ;
+- l'inscription et la connexion ;
+- l'ajout, la modification et la suppression d'un commentaire utilisateur ;
+- l'accès au back-office avec un compte administrateur ;
+- la création et la modification d'un jeu avec ses relations ;
+- la suppression en `POST` depuis les listes admin ;
+- l'affichage mobile des pages principales.
+
+Un contrôle de syntaxe PHP peut être lancé sur les fichiers du projet avec `php -l`.
+
+## Note Git et configuration
+
+Dans un projet destiné à la production, les informations sensibles, fichiers de logs et fichiers d'environnement seraient généralement exclus du dépôt.
+
+Dans ce TP privé, le projet doit pouvoir être cloné et testé rapidement par le formateur. Les informations utiles à la correction peuvent donc rester présentes dans le dépôt.

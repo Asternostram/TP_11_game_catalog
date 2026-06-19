@@ -7,10 +7,11 @@ $commentaireManager = new CommentaireManager($bdd);
 switch ($action) {
     case 'store':
         /*
-            L'ajout d'un commentaire doit venir d'un formulaire envoyé en POST.
-            On refuse donc l'accès si l'action est appelée directement depuis l'URL.
+            L'ajout d'un commentaire est un traitement de formulaire.
+            Un accès direct par URL n'envoie aucune donnée dans $_POST :
+            on refuse donc le traitement avant de valider les champs.
         */
-        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+        if (empty($_POST)) {
             http_response_code(405);
             echo "Erreur 405 : méthode non autorisée.";
             break;
@@ -104,10 +105,10 @@ switch ($action) {
 
     case 'update':
         /*
-            La modification d'un commentaire passe aussi par POST.
-            Cela évite de modifier une donnée via une simple URL.
+            La modification d'un commentaire passe par les données de $_POST.
+            Si aucune donnée n'est envoyée, l'action ne doit pas être traitée.
         */
-        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+        if (empty($_POST)) {
             http_response_code(405);
             echo "Erreur 405 : méthode non autorisée.";
             break;
@@ -179,10 +180,10 @@ switch ($action) {
 
     case 'delete':
         /*
-            La suppression passe par POST pour éviter qu'un simple lien
-            ou qu'une URL appelée directement déclenche une suppression.
+            La suppression passe par les données de $_POST pour éviter
+            qu'une URL appelée directement déclenche une suppression.
         */
-        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+        if (empty($_POST)) {
             http_response_code(405);
             echo "Erreur 405 : méthode non autorisée.";
             break;

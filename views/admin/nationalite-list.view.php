@@ -1,9 +1,9 @@
 <main class="admin-page">
     <section class="admin-header admin-header--with-actions">
         <div>
-            <p class="admin-header__eyebrow">Acteurs</p>
+            <p class="admin-header__eyebrow">Back-office</p>
             <h1>Nationalités</h1>
-            <p>Gérez les entrées disponibles pour le catalogue.</p>
+            <p>Gérez les pays associés aux éditeurs et développeurs.</p>
         </div>
 
         <div class="admin-header__actions">
@@ -35,7 +35,11 @@
                             <td><?= htmlspecialchars($nationalite->getPays()) ?></td>
                             <td class="admin-table__actions">
                                 <a class="admin-link admin-link--edit" href="<?= BASE_URL ?>index.php?controller=admin&action=editNationalite&id=<?= htmlspecialchars($nationalite->getIdPays()) ?>">Modifier</a>
-                                <a class="admin-link admin-link--delete" href="<?= BASE_URL ?>index.php?controller=admin&action=deleteNationalite&id=<?= htmlspecialchars($nationalite->getIdPays()) ?>">Supprimer</a>
+
+                                <form class="admin-inline-form" method="POST" action="<?= BASE_URL ?>index.php?controller=admin&action=deleteNationalite">
+                                    <input type="hidden" name="idPays" value="<?= htmlspecialchars($nationalite->getIdPays()) ?>">
+                                    <button class="admin-link admin-link--delete" type="submit">Supprimer</button>
+                                </form>
                             </td>
                         </tr>
                     <?php } ?>

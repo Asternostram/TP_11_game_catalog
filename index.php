@@ -31,6 +31,7 @@
 
     <?php
         require_once ROOT_PATH . '/views/templates/menu.php';
+        require_once ROOT_PATH . '/views/templates/flash.view.php';
 
         /*
             Table de routage principale.

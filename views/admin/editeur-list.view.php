@@ -3,7 +3,7 @@
         <div>
             <p class="admin-header__eyebrow">Acteurs</p>
             <h1>Éditeurs</h1>
-            <p>Liste des éditeurs référencés dans le catalogue.</p>
+            <p>Gérez les éditeurs et leur pays.</p>
         </div>
 
         <div class="admin-header__actions">
@@ -12,7 +12,7 @@
         </div>
     </section>
 
-    <section class="admin-panel admin-panel--narrow">
+    <section class="admin-panel">
         <div class="admin-panel__header">
             <h2>Liste des éditeurs</h2>
             <span class="admin-count"><?= count($editeurs) ?> entrée(s)</span>
@@ -32,7 +32,7 @@
                 <tbody>
                     <?php foreach ($editeurs as $editeur) { ?>
                         <?php
-                            $paysLabel = 'Pays inconnu';
+                            $paysLabel = 'Non renseigné';
 
                             if (isset($nationalitesById[$editeur->getIdPays()])) {
                                 $paysLabel = htmlspecialchars($nationalitesById[$editeur->getIdPays()]->getPays());
@@ -45,7 +45,11 @@
                             <td><?= $paysLabel ?></td>
                             <td class="admin-table__actions">
                                 <a class="admin-link admin-link--edit" href="<?= BASE_URL ?>index.php?controller=admin&action=editEditeur&id=<?= htmlspecialchars($editeur->getIdEditeur()) ?>">Modifier</a>
-                                <a class="admin-link admin-link--delete" href="<?= BASE_URL ?>index.php?controller=admin&action=deleteEditeur&id=<?= htmlspecialchars($editeur->getIdEditeur()) ?>">Supprimer</a>
+
+                                <form class="admin-inline-form" method="POST" action="<?= BASE_URL ?>index.php?controller=admin&action=deleteEditeur">
+                                    <input type="hidden" name="idEditeur" value="<?= htmlspecialchars($editeur->getIdEditeur()) ?>">
+                                    <button class="admin-link admin-link--delete" type="submit">Supprimer</button>
+                                </form>
                             </td>
                         </tr>
                     <?php } ?>

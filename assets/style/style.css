@@ -1,3 +1,7 @@
+/* ----------------------------- */
+/* ----------- Base ------------ */
+/* ----------------------------- */
+
 body {
     font-family: Arial, sans-serif;
     margin: 0;
@@ -6,7 +10,7 @@ body {
 }
 
 /* ----------------------------- */
-/* ----------- Menu ------------ */
+/* ------ Menu principal ------- */
 /* ----------------------------- */
 
 .main-nav {
@@ -86,7 +90,7 @@ body {
 }
 
 /* ----------------------------- */
-/* ----------- Pages ----------- */
+/* ------ Pages communes ------- */
 /* ----------------------------- */
 
 main {
@@ -107,7 +111,7 @@ main {
 }
 
 /* ----------------------------- */
-/* ------ Page connexion ------- */
+/* -- Connexion et inscription - */
 /* ----------------------------- */
 
 .auth-page {
@@ -219,7 +223,7 @@ main {
 }
 
 /* ----------------------------- */
-/* --------- Catalogue --------- */
+/* ------ Catalogue public ----- */
 /* ----------------------------- */
 
 .game-grid {
@@ -621,7 +625,7 @@ main {
 }
 
 /* ----------------------------- */
-/* ------ Messages popup ------- */
+/* ------- Messages flash ------ */
 /* ----------------------------- */
 
 .flash-popup {
@@ -696,7 +700,7 @@ main {
 }
 
 /* ----------------------------- */
-/* -------- Back-office -------- */
+/* ----- Back-office : base ---- */
 /* ----------------------------- */
 
 .admin-page {
@@ -728,44 +732,6 @@ main {
     margin: 0;
     color: #666666;
     line-height: 1.5;
-}
-
-.admin-context {
-    margin-bottom: 1.5rem;
-    padding: 1.2rem 1.4rem;
-    border-left: 5px solid #4b0082;
-    border-radius: 14px;
-    background-color: #ffffff;
-    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
-}
-
-.admin-context__title {
-    margin-top: 0;
-    margin-bottom: 0.6rem;
-    font-size: 1.1rem;
-}
-
-.admin-context p {
-    margin: 0;
-    color: #555555;
-    line-height: 1.5;
-}
-
-.admin-chip-list {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.6rem;
-    margin-top: 1rem;
-}
-
-.admin-chip {
-    display: inline-block;
-    padding: 0.4rem 0.65rem;
-    border-radius: 999px;
-    background-color: #f1edf7;
-    color: #4b0082;
-    font-size: 0.85rem;
-    font-weight: bold;
 }
 
 .admin-dashboard {
@@ -884,16 +850,6 @@ main {
     background-color: #fafafa;
 }
 
-.admin-table__muted {
-    color: #666666;
-    font-size: 0.85rem;
-}
-
-.admin-table__comment {
-    max-width: 440px;
-    line-height: 1.45;
-}
-
 .admin-thumbnail {
     width: 48px;
     height: 64px;
@@ -903,8 +859,7 @@ main {
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.16);
 }
 
-.admin-badge,
-.admin-status {
+.admin-badge {
     display: inline-block;
     padding: 0.25rem 0.55rem;
     border-radius: 999px;
@@ -920,86 +875,8 @@ main {
     color: #ffffff;
 }
 
-.admin-status--read {
-    background-color: #e7f7ec;
-    color: #176b35;
-}
-
-.admin-status--planned {
-    background-color: #fff2d8;
-    color: #8a5a00;
-}
-
-.admin-actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.8rem;
-    margin: 1rem 0;
-}
-
-.empty-state {
-    color: #666666;
-    font-style: italic;
-}
-
 /* ----------------------------- */
-/* -------- Responsive --------- */
-/* ----------------------------- */
-
-@media screen and (max-width: 900px) {
-    .game-detail-hero,
-    .game-detail-layout,
-    .comment-list,
-    .admin-dashboard {
-        grid-template-columns: 1fr;
-    }
-
-    .game-detail-cover__image {
-        min-height: auto;
-    }
-
-    .game-detail-meta-grid {
-        grid-template-columns: 1fr;
-    }
-}
-
-@media screen and (max-width: 768px) {
-    main,
-    .catalog-page,
-    .game-detail-page,
-    .admin-page {
-        padding: 1rem;
-    }
-
-    .game-card {
-        width: 100%;
-        max-width: 320px;
-    }
-
-    .main-nav {
-        flex-direction: column;
-        align-items: flex-start;
-        padding: 1rem;
-    }
-
-    .main-nav__left,
-    .main-nav__right {
-        flex-wrap: wrap;
-    }
-
-    .main-nav__user {
-        width: 100%;
-    }
-
-    .admin-panel__header {
-        flex-direction: column;
-        align-items: flex-start;
-    }
-}
-
-
-/* ----------------------------- */
-/* ---- Back-office enrichi ---- */
+/* -- Back-office : formulaires - */
 /* ----------------------------- */
 
 .admin-header--with-actions {
@@ -1070,43 +947,6 @@ main {
     box-shadow: 0 0 0 3px rgba(75, 0, 130, 0.15);
 }
 
-.admin-checkbox-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-    gap: 0.8rem;
-}
-
-.admin-checkbox-card {
-    display: flex;
-    align-items: center;
-    gap: 0.6rem;
-    padding: 0.75rem;
-    border: 1px solid #dddddd;
-    border-radius: 12px;
-    background-color: #fafafa;
-    cursor: pointer;
-}
-
-.admin-checkbox-card:hover {
-    background-color: #f1edf7;
-}
-
-.admin-checkbox-card input {
-    width: auto;
-}
-
-.admin-price-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-    gap: 1rem;
-}
-
-.admin-price-row label {
-    display: block;
-    margin-bottom: 0.4rem;
-    font-weight: bold;
-}
-
 .admin-form-actions {
     display: flex;
     flex-wrap: wrap;
@@ -1122,22 +962,8 @@ main {
     color: #9b1c1c;
 }
 
-@media screen and (max-width: 768px) {
-    .admin-header--with-actions {
-        flex-direction: column;
-    }
-
-    .admin-header__actions {
-        justify-content: flex-start;
-    }
-
-    .admin-form-grid {
-        grid-template-columns: 1fr;
-    }
-}
-
 /* ----------------------------- */
-/* -- Sélecteurs relationnels -- */
+/* -- Back-office : relations -- */
 /* ----------------------------- */
 
 .admin-relation-picker {
@@ -1213,24 +1039,8 @@ main {
     width: 100%;
 }
 
-@media screen and (max-width: 768px) {
-    .admin-relation-picker,
-    .admin-relation-picker--price {
-        grid-template-columns: 1fr;
-    }
-
-    .admin-price-pill {
-        grid-template-columns: 1fr;
-    }
-
-    .admin-pill__remove {
-        justify-self: start;
-    }
-}
-
-
 /* ----------------------------- */
-/* ---- Formulaires inline ----- */
+/* --- Back-office : inline ---- */
 /* ----------------------------- */
 
 .admin-inline-form {
@@ -1243,4 +1053,75 @@ main {
     padding: 0;
     font: inherit;
     cursor: pointer;
+}
+
+/* ----------------------------- */
+/* -------- Responsive --------- */
+/* ----------------------------- */
+
+@media screen and (max-width: 900px) {
+    .game-detail-hero,
+    .game-detail-layout,
+    .comment-list,
+    .admin-dashboard {
+        grid-template-columns: 1fr;
+    }
+
+    .game-detail-cover__image {
+        min-height: auto;
+    }
+
+    .game-detail-meta-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media screen and (max-width: 768px) {
+    main,
+    .catalog-page,
+    .game-detail-page,
+    .admin-page {
+        padding: 1rem;
+    }
+
+    .game-card {
+        width: 100%;
+        max-width: 320px;
+    }
+
+    .main-nav {
+        flex-direction: column;
+        align-items: flex-start;
+        padding: 1rem;
+    }
+
+    .main-nav__left,
+    .main-nav__right {
+        flex-wrap: wrap;
+    }
+
+    .main-nav__user {
+        width: 100%;
+    }
+
+    .admin-panel__header,
+    .admin-header--with-actions {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .admin-header__actions {
+        justify-content: flex-start;
+    }
+
+    .admin-form-grid,
+    .admin-relation-picker,
+    .admin-relation-picker--price,
+    .admin-price-pill {
+        grid-template-columns: 1fr;
+    }
+
+    .admin-pill__remove {
+        justify-self: start;
+    }
 }

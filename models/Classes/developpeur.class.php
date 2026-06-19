@@ -72,7 +72,7 @@ class Developpeur {
         }
     }
 
-    // Méthode de debug temporaire.
+    // Affichage rapide de l'objet lors des contrôles pendant le développement.
     public function __toString(){
         return '<pre>' . print_r($this, true) . '</pre>';
     }

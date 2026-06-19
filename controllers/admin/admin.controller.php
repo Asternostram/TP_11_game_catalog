@@ -16,8 +16,8 @@ require_once ROOT_PATH . '/models/managers/venduPar.manager.php';
     Contrôleur du back-office.
 
     Toute la zone d'administration est protégée ici.
-    Un visiteur ou un utilisateur connecté non administrateur ne doit pas pouvoir
-    accéder aux écrans de gestion.
+    Les visiteurs et utilisateurs non administrateurs ne doivent pas accéder
+    aux écrans de gestion.
 */
 if (!isset($_SESSION['user']) || $_SESSION['user']['admin'] != 1) {
     http_response_code(403);
@@ -37,21 +37,140 @@ $themeManager = new ThemeManager($bdd);
 $userManager = new UserManager($bdd);
 $venduParManager = new VenduParManager($bdd);
 
+function adminSetFlash($type, $message){
+    if ($type === 'success') {
+        $_SESSION['flash_success'] = $message;
+    } else {
+        $_SESSION['flash_error'] = $message;
+    }
+}
+
+function adminRedirect($action){
+    header('Location: ' . BASE_URL . 'index.php?controller=admin&action=' . $action);
+    exit;
+}
+
+function adminRequirePost(){
+    /*
+        Les actions d'écriture doivent venir d'un formulaire.
+        Un accès direct depuis l'URL ne remplit pas $_POST : on bloque donc
+        le traitement avant de lire les champs attendus.
+    */
+    if (empty($_POST)) {
+        http_response_code(405);
+        echo "Erreur 405 : méthode non autorisée.";
+        exit;
+    }
+}
+
 /*
-    Petite fonction de confort pour les vues de modification.
-    Elle recherche un objet dans une collection déjà chargée, à partir du nom
-    du getter qui retourne son identifiant.
+    Fonctions de lecture des entrées.
+
+    Elles évitent de répéter les mêmes vérifications dans chaque action :
+    - isset() confirme que le champ existe ;
+    - filter_var() valide les identifiants numériques ;
+    - trim() nettoie les chaînes avant les contrôles métier.
 */
-function adminFindObjectById(array $items, string $getter, int $id){
-    foreach ($items as $item) {
-        if ($item->$getter() == $id) {
-            return $item;
+function adminGetIntFromGet($name){
+    if (!isset($_GET[$name])) {
+        return false;
+    }
+
+    return filter_var($_GET[$name], FILTER_VALIDATE_INT);
+}
+
+function adminGetIntFromPost($name){
+    if (!isset($_POST[$name])) {
+        return false;
+    }
+
+    return filter_var($_POST[$name], FILTER_VALIDATE_INT);
+}
+
+function adminCleanTextFromPost($name){
+    if (!isset($_POST[$name])) {
+        return null;
+    }
+
+    return trim($_POST[$name]);
+}
+
+/*
+    Lit une liste d'identifiants envoyée par un formulaire.
+
+    Les relations d'un jeu arrivent sous forme de tableaux : genres[],
+    themes[] ou plateformes[]. Chaque valeur est validée comme entier positif,
+    puis les doublons sont retirés avant l'appel aux managers.
+*/
+function adminReadIdArray($name){
+    if (!isset($_POST[$name]) || !is_array($_POST[$name])) {
+        return [];
+    }
+
+    $ids = [];
+
+    foreach ($_POST[$name] as $value) {
+        $id = filter_var($value, FILTER_VALIDATE_INT);
+
+        if ($id !== false && $id > 0 && !in_array($id, $ids)) {
+            $ids[] = $id;
         }
     }
 
-    return null;
+    return $ids;
 }
 
+/*
+    Reconstruit le tableau des prix à partir des champs du formulaire de jeu.
+
+    Le formulaire envoie deux informations complémentaires :
+    - distributeurs[] indique quels distributeurs sont sélectionnés ;
+    - prix[idDistributeur] contient le prix associé.
+
+    On ne conserve un prix que si le distributeur a bien été sélectionné
+    et si la valeur reçue est un nombre positif ou nul.
+*/
+function adminReadPricesByDistributeur(){
+    $distributeurIds = adminReadIdArray('distributeurs');
+    $prices = [];
+
+    if (!isset($_POST['prix']) || !is_array($_POST['prix'])) {
+        return $prices;
+    }
+
+    foreach ($distributeurIds as $idDistributeur) {
+        if (!isset($_POST['prix'][$idDistributeur])) {
+            continue;
+        }
+
+        $prix = filter_var($_POST['prix'][$idDistributeur], FILTER_VALIDATE_FLOAT);
+
+        if ($prix !== false && $prix >= 0) {
+            $prices[$idDistributeur] = $prix;
+        }
+    }
+
+    return $prices;
+}
+
+/*
+    Vérifie une date au format attendu par le champ HTML type="date".
+
+    DateTime::createFromFormat() peut accepter certaines valeurs approchées.
+    On reformate donc la date obtenue pour s'assurer qu'elle correspond
+    exactement à la chaîne envoyée par le formulaire.
+*/
+function adminIsValidDate($date){
+    $dateObject = DateTime::createFromFormat('Y-m-d', $date);
+    return $dateObject !== false && $dateObject->format('Y-m-d') === $date;
+}
+
+/*
+    Transforme une liste d'objets en liste d'identifiants.
+
+    Cette préparation sert aux formulaires de modification : la vue reçoit
+    uniquement les ids déjà associés afin de pré-sélectionner les bulles.
+*/
 function adminIdsFromObjects(array $items, string $getter){
     $ids = [];
 
@@ -62,430 +181,96 @@ function adminIdsFromObjects(array $items, string $getter){
     return $ids;
 }
 
-switch ($action) {
-    case 'index':
-        require_once ROOT_PATH . '/views/admin/dashboard.view.php';
-        break;
-
-    case 'games':
-        $games = $gameManager->getAll();
-        $editeursById = $editeurManager->getAllById();
-        $developpeursById = $developpeurManager->getAllById();
-        $prixMinByGameId = $venduParManager->getMinPricesByGameId();
-
-        require_once ROOT_PATH . '/views/admin/game-list.view.php';
-        break;
-
-    case 'createGame':
-        $formMode = 'create';
-        $game = null;
-        $editeurs = $editeurManager->getAll();
-        $developpeurs = $developpeurManager->getAll();
-        $genres = $genreManager->getAll();
-        $themes = $themeManager->getAll();
-        $plateformes = $plateformeManager->getAll();
-        $distributeurs = $distributeurManager->getAll();
-        $selectedGenreIds = [];
-        $selectedThemeIds = [];
-        $selectedPlateformeIds = [];
-        $ventesByDistributeurId = [];
-
-        require_once ROOT_PATH . '/views/admin/game-form.view.php';
-        break;
-
-    case 'editGame':
-        if (!isset($_GET['id'])) {
-            http_response_code(400);
-            echo "Erreur 400 : identifiant de jeu manquant.";
-            break;
-        }
-
-        $idGame = filter_var($_GET['id'], FILTER_VALIDATE_INT);
-
-        if ($idGame === false || $idGame <= 0) {
-            http_response_code(400);
-            echo "Erreur 400 : identifiant de jeu invalide.";
-            break;
-        }
-
-        $game = $gameManager->getById($idGame);
-
-        if ($game === null) {
-            http_response_code(404);
-            echo "Erreur 404 : jeu introuvable.";
-            break;
-        }
-
-        $formMode = 'edit';
-        $editeurs = $editeurManager->getAll();
-        $developpeurs = $developpeurManager->getAll();
-        $genres = $genreManager->getAll();
-        $themes = $themeManager->getAll();
-        $plateformes = $plateformeManager->getAll();
-        $distributeurs = $distributeurManager->getAll();
-        $selectedGenreIds = adminIdsFromObjects($genreManager->findByGame($idGame), 'getIdGenre');
-        $selectedThemeIds = adminIdsFromObjects($themeManager->findByGame($idGame), 'getIdTheme');
-        $selectedPlateformeIds = adminIdsFromObjects($plateformeManager->findByGame($idGame), 'getIdPlateforme');
-        $ventesByDistributeurId = [];
-
-        foreach ($venduParManager->findByGame($idGame) as $vente) {
-            $ventesByDistributeurId[$vente->getIdDistributeur()] = $vente->getPrix();
-        }
-
-        require_once ROOT_PATH . '/views/admin/game-form.view.php';
-        break;
-
-    case 'genres':
-        $genres = $genreManager->getAll();
-        require_once ROOT_PATH . '/views/admin/genre-list.view.php';
-        break;
-
-    case 'createGenre':
-        $formMode = 'create';
-        $genre = null;
-        require_once ROOT_PATH . '/views/admin/genre-form.view.php';
-        break;
-
-    case 'editGenre':
-        $idGenre = isset($_GET['id']) ? filter_var($_GET['id'], FILTER_VALIDATE_INT) : false;
-        $genre = ($idGenre !== false && $idGenre > 0) ? adminFindObjectById($genreManager->getAll(), 'getIdGenre', $idGenre) : null;
-
-        if ($genre === null) {
-            http_response_code(404);
-            echo "Erreur 404 : genre introuvable.";
-            break;
-        }
-
-        $formMode = 'edit';
-        require_once ROOT_PATH . '/views/admin/genre-form.view.php';
-        break;
-
-    case 'themes':
-        $themes = $themeManager->getAll();
-        require_once ROOT_PATH . '/views/admin/theme-list.view.php';
-        break;
-
-    case 'createTheme':
-        $formMode = 'create';
-        $theme = null;
-        require_once ROOT_PATH . '/views/admin/theme-form.view.php';
-        break;
-
-    case 'editTheme':
-        $idTheme = isset($_GET['id']) ? filter_var($_GET['id'], FILTER_VALIDATE_INT) : false;
-        $theme = ($idTheme !== false && $idTheme > 0) ? adminFindObjectById($themeManager->getAll(), 'getIdTheme', $idTheme) : null;
-
-        if ($theme === null) {
-            http_response_code(404);
-            echo "Erreur 404 : thème introuvable.";
-            break;
-        }
-
-        $formMode = 'edit';
-        require_once ROOT_PATH . '/views/admin/theme-form.view.php';
-        break;
-
-    case 'plateformes':
-        $plateformes = $plateformeManager->getAll();
-        require_once ROOT_PATH . '/views/admin/plateforme-list.view.php';
-        break;
-
-    case 'createPlateforme':
-        $formMode = 'create';
-        $plateforme = null;
-        require_once ROOT_PATH . '/views/admin/plateforme-form.view.php';
-        break;
-
-    case 'editPlateforme':
-        $idPlateforme = isset($_GET['id']) ? filter_var($_GET['id'], FILTER_VALIDATE_INT) : false;
-        $plateforme = ($idPlateforme !== false && $idPlateforme > 0) ? adminFindObjectById($plateformeManager->getAll(), 'getIdPlateforme', $idPlateforme) : null;
-
-        if ($plateforme === null) {
-            http_response_code(404);
-            echo "Erreur 404 : plateforme introuvable.";
-            break;
-        }
-
-        $formMode = 'edit';
-        require_once ROOT_PATH . '/views/admin/plateforme-form.view.php';
-        break;
-
-    case 'distributeurs':
-        $distributeurs = $distributeurManager->getAll();
-        require_once ROOT_PATH . '/views/admin/distributeur-list.view.php';
-        break;
-
-    case 'createDistributeur':
-        $formMode = 'create';
-        $distributeur = null;
-        require_once ROOT_PATH . '/views/admin/distributeur-form.view.php';
-        break;
-
-    case 'editDistributeur':
-        $idDistributeur = isset($_GET['id']) ? filter_var($_GET['id'], FILTER_VALIDATE_INT) : false;
-        $distributeur = ($idDistributeur !== false && $idDistributeur > 0) ? adminFindObjectById($distributeurManager->getAll(), 'getIdDistributeur', $idDistributeur) : null;
-
-        if ($distributeur === null) {
-            http_response_code(404);
-            echo "Erreur 404 : distributeur introuvable.";
-            break;
-        }
-
-        $formMode = 'edit';
-        require_once ROOT_PATH . '/views/admin/distributeur-form.view.php';
-        break;
-
-    case 'editeurs':
-        $editeurs = $editeurManager->getAll();
-        $nationalitesById = $nationaliteManager->getAllById();
-        require_once ROOT_PATH . '/views/admin/editeur-list.view.php';
-        break;
-
-    case 'createEditeur':
-        $formMode = 'create';
-        $editeur = null;
-        $nationalites = $nationaliteManager->getAll();
-        require_once ROOT_PATH . '/views/admin/editeur-form.view.php';
-        break;
-
-    case 'editEditeur':
-        $idEditeur = isset($_GET['id']) ? filter_var($_GET['id'], FILTER_VALIDATE_INT) : false;
-        $editeur = ($idEditeur !== false && $idEditeur > 0) ? adminFindObjectById($editeurManager->getAll(), 'getIdEditeur', $idEditeur) : null;
-
-        if ($editeur === null) {
-            http_response_code(404);
-            echo "Erreur 404 : éditeur introuvable.";
-            break;
-        }
-
-        $formMode = 'edit';
-        $nationalites = $nationaliteManager->getAll();
-        require_once ROOT_PATH . '/views/admin/editeur-form.view.php';
-        break;
-
-    case 'developpeurs':
-        $developpeurs = $developpeurManager->getAll();
-        $nationalitesById = $nationaliteManager->getAllById();
-        require_once ROOT_PATH . '/views/admin/developpeur-list.view.php';
-        break;
-
-    case 'createDeveloppeur':
-        $formMode = 'create';
-        $developpeur = null;
-        $nationalites = $nationaliteManager->getAll();
-        require_once ROOT_PATH . '/views/admin/developpeur-form.view.php';
-        break;
-
-    case 'editDeveloppeur':
-        $idDeveloppeur = isset($_GET['id']) ? filter_var($_GET['id'], FILTER_VALIDATE_INT) : false;
-        $developpeur = ($idDeveloppeur !== false && $idDeveloppeur > 0) ? adminFindObjectById($developpeurManager->getAll(), 'getIdDeveloppeur', $idDeveloppeur) : null;
-
-        if ($developpeur === null) {
-            http_response_code(404);
-            echo "Erreur 404 : développeur introuvable.";
-            break;
-        }
-
-        $formMode = 'edit';
-        $nationalites = $nationaliteManager->getAll();
-        require_once ROOT_PATH . '/views/admin/developpeur-form.view.php';
-        break;
-
-    case 'nationalites':
-        $nationalites = $nationaliteManager->getAll();
-        require_once ROOT_PATH . '/views/admin/nationalite-list.view.php';
-        break;
-
-    case 'createNationalite':
-        $formMode = 'create';
-        $nationalite = null;
-        require_once ROOT_PATH . '/views/admin/nationalite-form.view.php';
-        break;
-
-    case 'editNationalite':
-        $idPays = isset($_GET['id']) ? filter_var($_GET['id'], FILTER_VALIDATE_INT) : false;
-        $nationalite = ($idPays !== false && $idPays > 0) ? adminFindObjectById($nationaliteManager->getAll(), 'getIdPays', $idPays) : null;
-
-        if ($nationalite === null) {
-            http_response_code(404);
-            echo "Erreur 404 : nationalité introuvable.";
-            break;
-        }
-
-        $formMode = 'edit';
-        require_once ROOT_PATH . '/views/admin/nationalite-form.view.php';
-        break;
-
-    case 'users':
-        $users = $userManager->getAll();
-        require_once ROOT_PATH . '/views/admin/user-list.view.php';
-        break;
-
-    case 'createUser':
-        $formMode = 'create';
-        $user = null;
-        require_once ROOT_PATH . '/views/admin/user-form.view.php';
-        break;
-
-    case 'editUser':
-        $idUser = isset($_GET['id']) ? filter_var($_GET['id'], FILTER_VALIDATE_INT) : false;
-        $user = ($idUser !== false && $idUser > 0) ? adminFindObjectById($userManager->getAll(), 'getIdUser', $idUser) : null;
-
-        if ($user === null) {
-            http_response_code(404);
-            echo "Erreur 404 : utilisateur introuvable.";
-            break;
-        }
-
-        $formMode = 'edit';
-        require_once ROOT_PATH . '/views/admin/user-form.view.php';
-        break;
-
-    case 'commentaires':
-        $commentaires = $commentaireManager->getAll();
-        $usersById = $userManager->getAllById();
-        $gamesById = $gameManager->getAllById();
-        require_once ROOT_PATH . '/views/admin/commentaire-list.view.php';
-        break;
-
-    case 'createCommentaire':
-        $formMode = 'create';
-        $commentaire = null;
-        $users = $userManager->getAll();
-        $games = $gameManager->getAll();
-        require_once ROOT_PATH . '/views/admin/commentaire-form.view.php';
-        break;
-
-    case 'editCommentaire':
-        $idUser = isset($_GET['idUser']) ? filter_var($_GET['idUser'], FILTER_VALIDATE_INT) : false;
-        $idGame = isset($_GET['idGame']) ? filter_var($_GET['idGame'], FILTER_VALIDATE_INT) : false;
-
-        if ($idUser === false || $idUser <= 0 || $idGame === false || $idGame <= 0) {
-            http_response_code(400);
-            echo "Erreur 400 : identifiants de commentaire invalides.";
-            break;
-        }
-
-        $commentaire = $commentaireManager->findByUserAndGame($idUser, $idGame);
-
-        if ($commentaire === null) {
-            http_response_code(404);
-            echo "Erreur 404 : commentaire introuvable.";
-            break;
-        }
-
-        $formMode = 'edit';
-        $users = $userManager->getAll();
-        $games = $gameManager->getAll();
-        require_once ROOT_PATH . '/views/admin/commentaire-form.view.php';
-        break;
-    case 'storeGenre':
-        /*
-            L'ajout d'un genre doit venir d'un formulaire envoyé en POST.
-        */
-        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-            http_response_code(405);
-            echo "Erreur 405 : méthode non autorisée.";
-            break;
-        }
-
-        if (!isset($_POST['libGenre'])) {
-            http_response_code(400);
-            echo "Erreur 400 : formulaire incomplet.";
-            break;
-        }
-
-        $libGenre = trim($_POST['libGenre']);
-
-        if (empty($libGenre)) {
-            http_response_code(400);
-            echo "Erreur 400 : le libellé du genre est obligatoire.";
-            break;
-        }
-
-        $genre = new Genre([
-            'libGenre' => $libGenre
-        ]);
-
-        $genreManager->add($genre);
-
-        header('Location: ' . BASE_URL . 'index.php?controller=admin&action=genres');
-        exit;
-    case 'updateGenre':
-        /*
-            Modifie un genre existant.
-        */
-        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-            http_response_code(405);
-            echo "Erreur 405 : méthode non autorisée.";
-            break;
-        }
-
-        if (!isset($_POST['idGenre']) || !isset($_POST['libGenre'])) {
-            http_response_code(400);
-            echo "Erreur 400 : formulaire incomplet.";
-            break;
-        }
-
-        $idGenre = filter_var($_POST['idGenre'], FILTER_VALIDATE_INT);
-        $libGenre = trim($_POST['libGenre']);
-
-        if ($idGenre === false || $idGenre <= 0) {
-            http_response_code(400);
-            echo "Erreur 400 : identifiant de genre invalide.";
-            break;
-        }
-
-        if (empty($libGenre)) {
-            http_response_code(400);
-            echo "Erreur 400 : le libellé du genre est obligatoire.";
-            break;
-        }
-
-        $genre = new Genre([
-            'idGenre' => $idGenre,
-            'libGenre' => $libGenre
-        ]);
-
-        $genreManager->update($genre);
-
-        header('Location: ' . BASE_URL . 'index.php?controller=admin&action=genres');
-        exit;
-
-    case 'deleteGenre':
-        /*
-            La suppression doit venir d'un formulaire POST.
-            On évite ainsi qu'un simple lien ou une URL déclenche une suppression.
-        */
-        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-            http_response_code(405);
-            echo "Erreur 405 : méthode non autorisée.";
-            break;
-        }
-
-        if (!isset($_POST['idGenre'])) {
-            http_response_code(400);
-            echo "Erreur 400 : identifiant de genre manquant.";
-            break;
-        }
-
-        $idGenre = filter_var($_POST['idGenre'], FILTER_VALIDATE_INT);
-
-        if ($idGenre === false || $idGenre <= 0) {
-            http_response_code(400);
-            echo "Erreur 400 : identifiant de genre invalide.";
-            break;
-        }
-
-        $genreManager->delete($idGenre);
-
-        header('Location: ' . BASE_URL . 'index.php?controller=admin&action=genres');
-        exit;
-
-    default:
-        http_response_code(404);
-        echo "Erreur 404 : action inconnue pour le back-office.";
-        break;
+$gameActions = [
+    'games',
+    'createGame',
+    'storeGame',
+    'editGame',
+    'updateGame',
+    'deleteGame'
+];
+
+$classificationActions = [
+    'genres',
+    'createGenre',
+    'storeGenre',
+    'editGenre',
+    'updateGenre',
+    'deleteGenre',
+    'themes',
+    'createTheme',
+    'storeTheme',
+    'editTheme',
+    'updateTheme',
+    'deleteTheme',
+    'plateformes',
+    'createPlateforme',
+    'storePlateforme',
+    'editPlateforme',
+    'updatePlateforme',
+    'deletePlateforme'
+];
+
+$actorActions = [
+    'distributeurs',
+    'createDistributeur',
+    'storeDistributeur',
+    'editDistributeur',
+    'updateDistributeur',
+    'deleteDistributeur',
+    'nationalites',
+    'createNationalite',
+    'storeNationalite',
+    'editNationalite',
+    'updateNationalite',
+    'deleteNationalite',
+    'editeurs',
+    'createEditeur',
+    'storeEditeur',
+    'editEditeur',
+    'updateEditeur',
+    'deleteEditeur',
+    'developpeurs',
+    'createDeveloppeur',
+    'storeDeveloppeur',
+    'editDeveloppeur',
+    'updateDeveloppeur',
+    'deleteDeveloppeur'
+];
+
+$communityActions = [
+    'users',
+    'createUser',
+    'storeUser',
+    'editUser',
+    'updateUser',
+    'deleteUser',
+    'commentaires',
+    'createCommentaire',
+    'storeCommentaire',
+    'editCommentaire',
+    'updateCommentaire',
+    'deleteCommentaire'
+];
+
+/*
+    Le contrôleur admin reste le point d'entrée du back-office.
+    Les actions sont ensuite réparties dans des fichiers spécialisés pour
+    garder des blocs plus courts, sans modifier les routes existantes.
+*/
+if ($action === 'index') {
+    require_once ROOT_PATH . '/views/admin/dashboard.view.php';
+} elseif (in_array($action, $gameActions, true)) {
+    require_once ROOT_PATH . '/controllers/admin/admin-game.controller.php';
+} elseif (in_array($action, $classificationActions, true)) {
+    require_once ROOT_PATH . '/controllers/admin/admin-classification.controller.php';
+} elseif (in_array($action, $actorActions, true)) {
+    require_once ROOT_PATH . '/controllers/admin/admin-actor.controller.php';
+} elseif (in_array($action, $communityActions, true)) {
+    require_once ROOT_PATH . '/controllers/admin/admin-community.controller.php';
+} else {
+    http_response_code(404);
+    echo "Erreur 404 : action inconnue pour le back-office.";
 }
 
 ?>

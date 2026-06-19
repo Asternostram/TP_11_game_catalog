@@ -49,8 +49,7 @@ class Nationalite {
         }
     }
 
-    // Méthode de debug simple.
-    // Elle permet d'afficher rapidement l'objet avec echo pendant les tests.
+    // Affichage rapide de l'objet avec echo pendant les contrôles.
     public function __toString(){
         return '<pre>' . print_r($this, true) . '</pre>';
     }

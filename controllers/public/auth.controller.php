@@ -19,10 +19,11 @@ switch ($action) {
     
     case 'registerPost':
         /*
-            L'inscription doit venir d'un formulaire envoyé en POST.
-            On refuse donc le traitement si l'action est appelée directement par l'URL.
+            L'inscription est un traitement de formulaire.
+            Un accès direct par URL ne transmet aucune donnée dans $_POST :
+            on refuse donc le traitement avant de valider les champs.
         */
-        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+        if (empty($_POST)) {
             http_response_code(405);
             echo "Erreur 405 : méthode non autorisée.";
             break;
@@ -124,11 +125,11 @@ switch ($action) {
 
     case 'loginPost':
         /*
-            Le formulaire de connexion envoie les données en POST.
-            On vérifie donc que l'action est bien appelée via une requête POST,
-            afin d'éviter de traiter une connexion depuis une simple URL.
+            Le formulaire de connexion envoie les données dans $_POST.
+            Un accès direct par URL n'envoie aucune donnée : on le refuse
+            avant de vérifier les champs attendus.
         */
-        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+        if (empty($_POST)) {
             http_response_code(405);
             echo "Erreur 405 : méthode non autorisée.";
             break;

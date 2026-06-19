@@ -19,13 +19,13 @@
         </div>
 
         <?php if (!empty($games)) { ?>
-            <table class="admin-table">
+            <table class="admin-table admin-table--games">
                 <thead>
                     <tr>
                         <th>ID</th>
                         <th>Image</th>
                         <th>Titre</th>
-                        <th>Sortie</th>
+                        <th>Date</th>
                         <th>Éditeur</th>
                         <th>Développeur</th>
                         <th>Prix min.</th>
@@ -38,7 +38,7 @@
                         <?php
                             $editeurLabel = 'Non renseigné';
                             $developpeurLabel = 'Non renseigné';
-                            $prixLabel = '—';
+                            $prixLabel = 'Non renseigné';
 
                             if (isset($editeursById[$game->getIdEditeur()])) {
                                 $editeurLabel = htmlspecialchars($editeursById[$game->getIdEditeur()]->getNomEditeur());
@@ -56,11 +56,7 @@
                         <tr>
                             <td><?= htmlspecialchars($game->getIdGame()) ?></td>
                             <td>
-                                <img
-                                    class="admin-thumbnail"
-                                    src="<?= BASE_URL . htmlspecialchars($game->getImagePath()) ?>"
-                                    alt="Jaquette de <?= htmlspecialchars($game->getTitre()) ?>"
-                                >
+                                <img class="admin-thumbnail" src="<?= BASE_URL . htmlspecialchars($game->getImagePath()) ?>" alt="Jaquette de <?= htmlspecialchars($game->getTitre()) ?>">
                             </td>
                             <td><?= htmlspecialchars($game->getTitre()) ?></td>
                             <td><?= htmlspecialchars($game->getReleaseDate()) ?></td>
@@ -69,7 +65,11 @@
                             <td><?= htmlspecialchars($prixLabel) ?></td>
                             <td class="admin-table__actions">
                                 <a class="admin-link admin-link--edit" href="<?= BASE_URL ?>index.php?controller=admin&action=editGame&id=<?= htmlspecialchars($game->getIdGame()) ?>">Modifier</a>
-                                <a class="admin-link admin-link--delete" href="<?= BASE_URL ?>index.php?controller=admin&action=deleteGame&id=<?= htmlspecialchars($game->getIdGame()) ?>">Supprimer</a>
+
+                                <form class="admin-inline-form" method="POST" action="<?= BASE_URL ?>index.php?controller=admin&action=deleteGame">
+                                    <input type="hidden" name="idGame" value="<?= htmlspecialchars($game->getIdGame()) ?>">
+                                    <button class="admin-link admin-link--delete" type="submit">Supprimer</button>
+                                </form>
                             </td>
                         </tr>
                     <?php } ?>

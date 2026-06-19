@@ -154,11 +154,9 @@ class Game
     }
 
     /*
-        Méthode magique de debug.
-
         echo $game appelle automatiquement __toString().
         print_r($this, true) retourne une chaîne lisible au lieu d'afficher directement.
-        Cette méthode sert aux étapes de test, pas à l'affichage final des vues.
+        Cette méthode sert aux contrôles pendant le développement, pas à l'affichage final des vues.
     */
     public function __toString(){
         return '<pre>' . print_r($this, true) . '</pre>';

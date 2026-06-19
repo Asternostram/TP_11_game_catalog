@@ -3,7 +3,7 @@
 
     La vue affiche des listes déroulantes et des bulles sélectionnées.
     JavaScript ne remplace pas les validations côté serveur : il améliore seulement
-    la manipulation de l'interface et crée les champs cachés attendus par le futur traitement PHP.
+    la manipulation de l'interface et crée les champs cachés attendus par le traitement PHP.
 */
 
 document.addEventListener('DOMContentLoaded', function () {
@@ -12,13 +12,18 @@ document.addEventListener('DOMContentLoaded', function () {
 });
 
 function initRelationBuilders() {
-    const builders = document.querySelectorAll('[data-relation-builder]');
+    /*
+        Chaque bloc data-relation-builder fonctionne de la même manière.
+        Les attributs data-* permettent de réutiliser ce script pour les genres,
+        les thèmes et les plateformes sans créer trois scripts séparés.
+    */
+    var builders = document.querySelectorAll('[data-relation-builder]');
 
     builders.forEach(function (builder) {
-        const select = builder.querySelector('[data-relation-select]');
-        const addButton = builder.querySelector('[data-relation-add]');
-        const list = builder.querySelector('[data-relation-list]');
-        const hiddenName = builder.dataset.hiddenName;
+        var select = builder.querySelector('[data-relation-select]');
+        var addButton = builder.querySelector('[data-relation-add]');
+        var list = builder.querySelector('[data-relation-list]');
+        var hiddenName = builder.dataset.hiddenName;
 
         if (select === null || addButton === null || list === null || hiddenName === undefined) {
             return;
@@ -27,24 +32,29 @@ function initRelationBuilders() {
         refreshDisabledOptions(select, list, 'data-relation-pill-value');
 
         addButton.addEventListener('click', function () {
-            const value = select.value;
-            const selectedOption = select.options[select.selectedIndex];
+            var value = select.value;
+            var selectedOption = select.options[select.selectedIndex];
 
             if (value === '' || selectedOption === undefined || hasSelectedValue(list, value, 'data-relation-pill-value')) {
                 return;
             }
 
-            const pill = document.createElement('span');
+            var pill = document.createElement('span');
             pill.className = 'admin-pill';
             pill.setAttribute('data-relation-pill-value', value);
             pill.append(document.createTextNode(selectedOption.textContent.trim()));
 
-            const hiddenInput = document.createElement('input');
+            /*
+                Le champ caché garde l'id de l'élément sélectionné.
+                L'administrateur voit le libellé, mais le contrôleur reçoit
+                l'identifiant nécessaire pour synchroniser la table de liaison.
+            */
+            var hiddenInput = document.createElement('input');
             hiddenInput.type = 'hidden';
             hiddenInput.name = hiddenName;
             hiddenInput.value = value;
 
-            const removeButton = document.createElement('button');
+            var removeButton = document.createElement('button');
             removeButton.className = 'admin-pill__remove';
             removeButton.type = 'button';
             removeButton.setAttribute('data-relation-remove', '');
@@ -57,6 +67,11 @@ function initRelationBuilders() {
             refreshDisabledOptions(select, list, 'data-relation-pill-value');
         });
 
+        /*
+            La suppression utilise une délégation d'événement.
+            L'écouteur est placé sur la liste afin de fonctionner aussi avec
+            les bulles ajoutées après le chargement de la page.
+        */
         list.addEventListener('click', function (event) {
             if (!event.target.matches('[data-relation-remove]')) {
                 return;
@@ -69,16 +84,20 @@ function initRelationBuilders() {
 }
 
 function initPriceBuilder() {
-    const builder = document.querySelector('[data-price-builder]');
+    /*
+        Les prix sont une relation particulière : la liaison entre un jeu
+        et un distributeur contient aussi une valeur, le prix.
+    */
+    var builder = document.querySelector('[data-price-builder]');
 
     if (builder === null) {
         return;
     }
 
-    const select = builder.querySelector('[data-price-select]');
-    const priceInput = builder.querySelector('[data-price-input]');
-    const addButton = builder.querySelector('[data-price-add]');
-    const list = builder.querySelector('[data-price-list]');
+    var select = builder.querySelector('[data-price-select]');
+    var priceInput = builder.querySelector('[data-price-input]');
+    var addButton = builder.querySelector('[data-price-add]');
+    var list = builder.querySelector('[data-price-list]');
 
     if (select === null || priceInput === null || addButton === null || list === null) {
         return;
@@ -87,9 +106,9 @@ function initPriceBuilder() {
     refreshDisabledOptions(select, list, 'data-price-row-value');
 
     addButton.addEventListener('click', function () {
-        const distributorId = select.value;
-        const selectedOption = select.options[select.selectedIndex];
-        const price = priceInput.value.trim();
+        var distributorId = select.value;
+        var selectedOption = select.options[select.selectedIndex];
+        var price = priceInput.value.trim();
 
         if (
             distributorId === '' ||
@@ -100,20 +119,24 @@ function initPriceBuilder() {
             return;
         }
 
-        const row = document.createElement('div');
+        var row = document.createElement('div');
         row.className = 'admin-price-pill';
         row.setAttribute('data-price-row-value', distributorId);
 
-        const hiddenDistributorInput = document.createElement('input');
+        /*
+            Le nom distributeurs[] indique quels distributeurs sont présents.
+            Le nom prix[id] associe ensuite chaque prix au bon distributeur.
+        */
+        var hiddenDistributorInput = document.createElement('input');
         hiddenDistributorInput.type = 'hidden';
         hiddenDistributorInput.name = 'distributeurs[]';
         hiddenDistributorInput.value = distributorId;
 
-        const label = document.createElement('span');
+        var label = document.createElement('span');
         label.className = 'admin-price-pill__label';
         label.textContent = selectedOption.textContent.trim();
 
-        const priceField = document.createElement('input');
+        var priceField = document.createElement('input');
         priceField.className = 'admin-price-pill__input';
         priceField.type = 'number';
         priceField.step = '0.01';
@@ -122,7 +145,7 @@ function initPriceBuilder() {
         priceField.value = price;
         priceField.required = true;
 
-        const removeButton = document.createElement('button');
+        var removeButton = document.createElement('button');
         removeButton.className = 'admin-pill__remove';
         removeButton.type = 'button';
         removeButton.setAttribute('data-price-remove', '');
@@ -147,13 +170,21 @@ function initPriceBuilder() {
 }
 
 function hasSelectedValue(list, value, attributeName) {
+    /*
+        Array.from() transforme la collection HTML en tableau,
+        ce qui permet d'utiliser some() pour détecter rapidement un doublon.
+    */
     return Array.from(list.children).some(function (item) {
         return item.getAttribute(attributeName) === value;
     });
 }
 
 function refreshDisabledOptions(select, list, attributeName) {
-    const selectedValues = Array.from(list.children).map(function (item) {
+    /*
+        Les options déjà ajoutées sont désactivées dans la liste déroulante.
+        L'interface évite ainsi les doublons avant même l'envoi du formulaire.
+    */
+    var selectedValues = Array.from(list.children).map(function (item) {
         return item.getAttribute(attributeName);
     });
 

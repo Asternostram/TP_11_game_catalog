@@ -3,7 +3,7 @@
         <div>
             <p class="admin-header__eyebrow">Acteurs</p>
             <h1>Développeurs</h1>
-            <p>Liste des développeurs référencés dans le catalogue.</p>
+            <p>Gérez les développeurs et leur pays.</p>
         </div>
 
         <div class="admin-header__actions">
@@ -12,7 +12,7 @@
         </div>
     </section>
 
-    <section class="admin-panel admin-panel--narrow">
+    <section class="admin-panel">
         <div class="admin-panel__header">
             <h2>Liste des développeurs</h2>
             <span class="admin-count"><?= count($developpeurs) ?> entrée(s)</span>
@@ -32,7 +32,7 @@
                 <tbody>
                     <?php foreach ($developpeurs as $developpeur) { ?>
                         <?php
-                            $paysLabel = 'Pays inconnu';
+                            $paysLabel = 'Non renseigné';
 
                             if (isset($nationalitesById[$developpeur->getIdPays()])) {
                                 $paysLabel = htmlspecialchars($nationalitesById[$developpeur->getIdPays()]->getPays());
@@ -45,7 +45,11 @@
                             <td><?= $paysLabel ?></td>
                             <td class="admin-table__actions">
                                 <a class="admin-link admin-link--edit" href="<?= BASE_URL ?>index.php?controller=admin&action=editDeveloppeur&id=<?= htmlspecialchars($developpeur->getIdDeveloppeur()) ?>">Modifier</a>
-                                <a class="admin-link admin-link--delete" href="<?= BASE_URL ?>index.php?controller=admin&action=deleteDeveloppeur&id=<?= htmlspecialchars($developpeur->getIdDeveloppeur()) ?>">Supprimer</a>
+
+                                <form class="admin-inline-form" method="POST" action="<?= BASE_URL ?>index.php?controller=admin&action=deleteDeveloppeur">
+                                    <input type="hidden" name="idDeveloppeur" value="<?= htmlspecialchars($developpeur->getIdDeveloppeur()) ?>">
+                                    <button class="admin-link admin-link--delete" type="submit">Supprimer</button>
+                                </form>
                             </td>
                         </tr>
                     <?php } ?>

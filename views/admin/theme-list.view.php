@@ -1,9 +1,9 @@
 <main class="admin-page">
     <section class="admin-header admin-header--with-actions">
         <div>
-            <p class="admin-header__eyebrow">Catalogue</p>
+            <p class="admin-header__eyebrow">Back-office</p>
             <h1>Thèmes</h1>
-            <p>Gérez les entrées disponibles pour le catalogue.</p>
+            <p>Gérez les thèmes utilisés pour qualifier les jeux.</p>
         </div>
 
         <div class="admin-header__actions">
@@ -35,7 +35,11 @@
                             <td><?= htmlspecialchars($theme->getLibTheme()) ?></td>
                             <td class="admin-table__actions">
                                 <a class="admin-link admin-link--edit" href="<?= BASE_URL ?>index.php?controller=admin&action=editTheme&id=<?= htmlspecialchars($theme->getIdTheme()) ?>">Modifier</a>
-                                <a class="admin-link admin-link--delete" href="<?= BASE_URL ?>index.php?controller=admin&action=deleteTheme&id=<?= htmlspecialchars($theme->getIdTheme()) ?>">Supprimer</a>
+
+                                <form class="admin-inline-form" method="POST" action="<?= BASE_URL ?>index.php?controller=admin&action=deleteTheme">
+                                    <input type="hidden" name="idTheme" value="<?= htmlspecialchars($theme->getIdTheme()) ?>">
+                                    <button class="admin-link admin-link--delete" type="submit">Supprimer</button>
+                                </form>
                             </td>
                         </tr>
                     <?php } ?>

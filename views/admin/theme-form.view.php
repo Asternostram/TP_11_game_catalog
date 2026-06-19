@@ -1,6 +1,6 @@
 <?php
     $isEdit = ($formMode === 'edit');
-    $pageTitle = $isEdit ? 'Modifier : ' . $theme->getLibTheme() : 'Ajouter un thème';
+    $pageTitle = $isEdit ? 'Modifier un thème : ' . $theme->getLibTheme() : 'Ajouter un thème';
     $formAction = $isEdit ? 'updateTheme' : 'storeTheme';
     $value = $isEdit ? $theme->getLibTheme() : '';
 ?>
@@ -10,7 +10,7 @@
         <div>
             <p class="admin-header__eyebrow">Back-office</p>
             <h1><?= htmlspecialchars($pageTitle) ?></h1>
-            <p>Renseignez les informations de l'entrée.</p>
+            <p>Renseignez le libellé du thème.</p>
         </div>
 
         <div class="admin-header__actions">
@@ -19,9 +19,9 @@
     </section>
 
     <section class="admin-panel admin-panel--narrow">
-        <form class="admin-form" method="POST" action="<?= BASE_URL ?>index.php?controller=admin&action=<?= $formAction ?>">
+        <form class="admin-form" method="POST" action="<?= BASE_URL ?>index.php?controller=admin&action=<?= htmlspecialchars($formAction) ?>">
             <?php if ($isEdit) { ?>
-                <input type="hidden" name="id" value="<?= htmlspecialchars($theme->getIdTheme()) ?>">
+                <input type="hidden" name="idTheme" value="<?= htmlspecialchars($theme->getIdTheme()) ?>">
             <?php } ?>
 
             <div class="form-group">

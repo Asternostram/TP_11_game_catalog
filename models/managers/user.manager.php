@@ -7,8 +7,6 @@ class UserManager {
     private $bdd;
 
     public function setBdd(PDO $bdd){
-        // Le typage PDO indique que $bdd doit obligatoirement être un objet PDO.
-        // Le manager reçoit donc bien une connexion à la base.
         $this->bdd = $bdd;
     }
 
@@ -16,16 +14,6 @@ class UserManager {
         $this->setBdd($bdd);
     }
 
-    /* --------------------------------------- */
-    /* ------------ Méthode getAll ----------- */
-    /* --------------------------------------- */
-
-    /*
-        Récupère tous les utilisateurs enregistrés en base.
-
-        Cette méthode servira surtout au futur back-office.
-        Elle ne sera pas utilisée directement pour connecter un utilisateur.
-    */
     public function getAll(){
         $users = [];
 
@@ -50,20 +38,41 @@ class UserManager {
         return $users;
     }
 
-    /* -------------------------------------------- */
-    /* ----------- Méthode findByMail ------------- */
-    /* -------------------------------------------- */
+    public function getAllById(){
+        $usersById = [];
 
-    /*
-        Recherche un utilisateur à partir de son adresse mail.
+        foreach ($this->getAll() as $user) {
+            $usersById[$user->getIdUser()] = $user;
+        }
 
-        Cette méthode sera utilisée lors de la connexion :
-        on récupère l'utilisateur correspondant au mail saisi,
-        puis le contrôleur comparera le mot de passe saisi avec le hash stocké.
+        return $usersById;
+    }
 
-        Le mail vient d'un formulaire, donc il est transmis à la requête
-        avec un marqueur nommé pour éviter toute concaténation directe dans le SQL.
-    */
+    public function getById($idUser){
+        $req = $this->bdd->prepare('
+            SELECT
+                id_user AS idUser,
+                mail,
+                nom,
+                prenom,
+                pass_hash AS passHash,
+                admin
+            FROM users
+            WHERE id_user = :idUser
+        ');
+
+        $req->bindValue(':idUser', $idUser, PDO::PARAM_INT);
+        $req->execute();
+
+        $donnees = $req->fetch(PDO::FETCH_ASSOC);
+
+        if ($donnees === false) {
+            return null;
+        }
+
+        return new User($donnees);
+    }
+
     public function findByMail($mail){
         $req = $this->bdd->prepare('
             SELECT
@@ -77,9 +86,8 @@ class UserManager {
             WHERE mail = :mail
         ');
 
-        $req->execute([
-            'mail' => $mail
-        ]);
+        $req->bindValue(':mail', $mail, PDO::PARAM_STR);
+        $req->execute();
 
         $donnees = $req->fetch(PDO::FETCH_ASSOC);
 
@@ -90,42 +98,6 @@ class UserManager {
         return new User($donnees);
     }
 
-    /* ------------------------------------------ */
-    /* ----------- Méthode getAllById ----------- */
-    /* ------------------------------------------ */
-
-    /*
-        Récupère tous les utilisateurs dans un tableau indexé par idUser.
-
-        Cette structure permet de retrouver rapidement l'auteur d'un commentaire
-        à partir de son identifiant, sans reparcourir toute la liste des utilisateurs.
-    */
-    public function getAllById(){
-        $usersById = [];
-
-        $users = $this->getAll();
-
-        foreach ($users as $user) {
-            $usersById[$user->getIdUser()] = $user;
-        }
-
-        return $usersById;
-    }
-
-    
-    /* ------------------------------------ */
-    /* ----------- Méthode add ------------ */
-    /* ------------------------------------ */
-
-    /*
-        Ajoute un utilisateur en base.
-
-        Le contrôleur prépare d'abord un objet User avec des données validées.
-        Le mot de passe doit déjà être hashé avant d'arriver ici.
-
-        L'inscription publique crée uniquement des utilisateurs classiques :
-        admin vaut donc 0 dans le contrôleur public.
-    */
     public function add(User $user){
         $req = $this->bdd->prepare('
             INSERT INTO users (
@@ -149,10 +121,67 @@ class UserManager {
         $req->bindValue(':prenom', $user->getPrenom(), PDO::PARAM_STR);
         $req->bindValue(':passHash', $user->getPassHash(), PDO::PARAM_STR);
         $req->bindValue(':admin', $user->getAdmin(), PDO::PARAM_INT);
-
         $req->execute();
 
         return $this->bdd->lastInsertId();
+    }
+
+    public function update(User $user, $updatePassword){
+        if ($updatePassword) {
+            $req = $this->bdd->prepare('
+                UPDATE users
+                SET
+                    mail = :mail,
+                    nom = :nom,
+                    prenom = :prenom,
+                    pass_hash = :passHash,
+                    admin = :admin
+                WHERE id_user = :idUser
+            ');
+
+            $req->bindValue(':passHash', $user->getPassHash(), PDO::PARAM_STR);
+        } else {
+            $req = $this->bdd->prepare('
+                UPDATE users
+                SET
+                    mail = :mail,
+                    nom = :nom,
+                    prenom = :prenom,
+                    admin = :admin
+                WHERE id_user = :idUser
+            ');
+        }
+
+        $req->bindValue(':mail', $user->getMail(), PDO::PARAM_STR);
+        $req->bindValue(':nom', $user->getNom(), PDO::PARAM_STR);
+        $req->bindValue(':prenom', $user->getPrenom(), PDO::PARAM_STR);
+        $req->bindValue(':admin', $user->getAdmin(), PDO::PARAM_INT);
+        $req->bindValue(':idUser', $user->getIdUser(), PDO::PARAM_INT);
+        $req->execute();
+    }
+
+    public function countCommentairesByUser($idUser){
+        $req = $this->bdd->prepare('
+            SELECT COUNT(*) AS nbCommentaires
+            FROM commente
+            WHERE id_user = :idUser
+        ');
+
+        $req->bindValue(':idUser', $idUser, PDO::PARAM_INT);
+        $req->execute();
+
+        $donnees = $req->fetch(PDO::FETCH_ASSOC);
+        return (int) $donnees['nbCommentaires'];
+    }
+
+    public function delete($idUser){
+        $req = $this->bdd->prepare('
+            DELETE FROM users
+            WHERE id_user = :idUser
+        ');
+
+        $req->bindValue(':idUser', $idUser, PDO::PARAM_INT);
+        $req->execute();
     }
 }
 

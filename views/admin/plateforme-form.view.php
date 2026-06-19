@@ -1,6 +1,6 @@
 <?php
     $isEdit = ($formMode === 'edit');
-    $pageTitle = $isEdit ? 'Modifier : ' . $plateforme->getLibPlateforme() : 'Ajouter une plateforme';
+    $pageTitle = $isEdit ? 'Modifier une plateforme : ' . $plateforme->getLibPlateforme() : 'Ajouter une plateforme';
     $formAction = $isEdit ? 'updatePlateforme' : 'storePlateforme';
     $value = $isEdit ? $plateforme->getLibPlateforme() : '';
 ?>
@@ -10,7 +10,7 @@
         <div>
             <p class="admin-header__eyebrow">Back-office</p>
             <h1><?= htmlspecialchars($pageTitle) ?></h1>
-            <p>Renseignez les informations de l'entrée.</p>
+            <p>Renseignez le libellé de la plateforme.</p>
         </div>
 
         <div class="admin-header__actions">
@@ -19,9 +19,9 @@
     </section>
 
     <section class="admin-panel admin-panel--narrow">
-        <form class="admin-form" method="POST" action="<?= BASE_URL ?>index.php?controller=admin&action=<?= $formAction ?>">
+        <form class="admin-form" method="POST" action="<?= BASE_URL ?>index.php?controller=admin&action=<?= htmlspecialchars($formAction) ?>">
             <?php if ($isEdit) { ?>
-                <input type="hidden" name="id" value="<?= htmlspecialchars($plateforme->getIdPlateforme()) ?>">
+                <input type="hidden" name="idPlateforme" value="<?= htmlspecialchars($plateforme->getIdPlateforme()) ?>">
             <?php } ?>
 
             <div class="form-group">

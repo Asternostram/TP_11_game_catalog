@@ -1,9 +1,9 @@
 <main class="admin-page">
     <section class="admin-header admin-header--with-actions">
         <div>
-            <p class="admin-header__eyebrow">Catalogue</p>
+            <p class="admin-header__eyebrow">Back-office</p>
             <h1>Plateformes</h1>
-            <p>Gérez les entrées disponibles pour le catalogue.</p>
+            <p>Gérez les plateformes disponibles pour les jeux.</p>
         </div>
 
         <div class="admin-header__actions">
@@ -35,7 +35,11 @@
                             <td><?= htmlspecialchars($plateforme->getLibPlateforme()) ?></td>
                             <td class="admin-table__actions">
                                 <a class="admin-link admin-link--edit" href="<?= BASE_URL ?>index.php?controller=admin&action=editPlateforme&id=<?= htmlspecialchars($plateforme->getIdPlateforme()) ?>">Modifier</a>
-                                <a class="admin-link admin-link--delete" href="<?= BASE_URL ?>index.php?controller=admin&action=deletePlateforme&id=<?= htmlspecialchars($plateforme->getIdPlateforme()) ?>">Supprimer</a>
+
+                                <form class="admin-inline-form" method="POST" action="<?= BASE_URL ?>index.php?controller=admin&action=deletePlateforme">
+                                    <input type="hidden" name="idPlateforme" value="<?= htmlspecialchars($plateforme->getIdPlateforme()) ?>">
+                                    <button class="admin-link admin-link--delete" type="submit">Supprimer</button>
+                                </form>
                             </td>
                         </tr>
                     <?php } ?>

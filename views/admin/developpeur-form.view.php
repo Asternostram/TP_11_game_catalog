@@ -1,6 +1,6 @@
 <?php
     $isEdit = ($formMode === 'edit');
-    $pageTitle = $isEdit ? 'Modifier : ' . $developpeur->getNomDeveloppeur() : 'Ajouter un développeur';
+    $pageTitle = $isEdit ? 'Modifier un développeur : ' . $developpeur->getNomDeveloppeur() : 'Ajouter un développeur';
     $formAction = $isEdit ? 'updateDeveloppeur' : 'storeDeveloppeur';
 ?>
 
@@ -9,7 +9,7 @@
         <div>
             <p class="admin-header__eyebrow">Acteurs</p>
             <h1><?= htmlspecialchars($pageTitle) ?></h1>
-            <p>Renseignez le nom du développeur et son pays.</p>
+            <p>Renseignez l'identité et le pays associé.</p>
         </div>
 
         <div class="admin-header__actions">
@@ -18,7 +18,7 @@
     </section>
 
     <section class="admin-panel admin-panel--narrow">
-        <form class="admin-form" method="POST" action="<?= BASE_URL ?>index.php?controller=admin&action=<?= $formAction ?>">
+        <form class="admin-form" method="POST" action="<?= BASE_URL ?>index.php?controller=admin&action=<?= htmlspecialchars($formAction) ?>">
             <?php if ($isEdit) { ?>
                 <input type="hidden" name="idDeveloppeur" value="<?= htmlspecialchars($developpeur->getIdDeveloppeur()) ?>">
             <?php } ?>
